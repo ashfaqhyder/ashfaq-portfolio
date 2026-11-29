@@ -382,7 +382,7 @@ export default function BeyondTheFrame() {
       id="beyond-the-frame"
       ref={sectionRef}
       className="relative w-full"
-      style={{ height: "400svh", background: "transparent", color: "var(--portfolio-text)" }}
+      style={{ height: "265svh", background: "transparent", color: "var(--portfolio-text)" }}
     >
       <div
         className="sticky top-0 h-[100svh] w-full overflow-hidden"

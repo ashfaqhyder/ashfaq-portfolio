@@ -1143,7 +1143,7 @@ export default function Projects() {
       className="relative w-full"
       style={{
         height: `${
-          totalStages * 100
+          100 + (totalStages - 1) * 70
         }svh`,
         background:
           "var(--portfolio-background)",

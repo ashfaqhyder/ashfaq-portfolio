@@ -1285,7 +1285,7 @@ export default function Achievements() {
       className="relative border-t"
       style={{
         minHeight:
-          "235svh",
+          "195svh",
         backgroundColor:
           "var(--portfolio-background)",
         color:

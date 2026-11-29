@@ -383,7 +383,7 @@ export default function Contact() {
       id="contact"
       className="relative w-full border-t"
       style={{
-        height: "220svh",
+        height: "175svh",
         background: "transparent",
         color:
           "var(--portfolio-text)",

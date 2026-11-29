@@ -11,7 +11,6 @@ import {
 import {
   Suspense,
   type MutableRefObject,
-  type WheelEvent as ReactWheelEvent,
   useEffect,
   useMemo,
   useRef,
@@ -456,12 +455,12 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       if (!spiralActive || activePhoto !== null) return;
-      // This is a native non-passive listener. It prevents the browser from
-      // chaining the wheel gesture to document scrolling.
+      // Horizontal scrolling and Shift+wheel browse the spiral.
+      if (event.ctrlKey || (!event.shiftKey && Math.abs(event.deltaX) <= Math.abs(event.deltaY))) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      const raw = event.deltaY || event.deltaX;
+      const raw = event.deltaX || event.deltaY;
       const delta =
         Math.sign(raw) *
         Math.min(Math.abs(raw), 160);
@@ -474,33 +473,26 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
       capture: true,
     });
 
-    // Touchscreens do not emit wheel events. Use a finger drag to browse the
-    // same continuous spiral while leaving desktop wheel behaviour unchanged.
+    // Horizontal drags browse the spiral while vertical swipes scroll the page.
     let pointerId: number | null = null;
     let lastX = 0;
-    let lastY = 0;
     const onPointerDown = (event: PointerEvent) => {
       if (!spiralActive || activePhoto !== null || event.pointerType === "mouse") return;
       pointerId = event.pointerId;
       lastX = event.clientX;
-      lastY = event.clientY;
     };
     const onPointerMove = (event: PointerEvent) => {
       if (pointerId !== event.pointerId || !spiralActive || activePhoto !== null) return;
-      event.preventDefault();
       const dx = event.clientX - lastX;
-      const dy = event.clientY - lastY;
       lastX = event.clientX;
-      lastY = event.clientY;
-      const movement = Math.abs(dy) >= Math.abs(dx) ? -dy : -dx;
-      targetProgress.current += movement * 0.0032;
+      targetProgress.current -= dx * 0.0032;
     };
     const onPointerEnd = (event: PointerEvent) => {
       if (pointerId === event.pointerId) pointerId = null;
     };
 
     element.addEventListener("pointerdown", onPointerDown);
-    element.addEventListener("pointermove", onPointerMove, { passive: false });
+    element.addEventListener("pointermove", onPointerMove, { passive: true });
     element.addEventListener("pointerup", onPointerEnd);
     element.addEventListener("pointercancel", onPointerEnd);
 
@@ -512,12 +504,6 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
       element.removeEventListener("pointercancel", onPointerEnd);
     };
   }, [spiralActive, activePhoto]);
-  const handleSpiralWheel = (
-    event: ReactWheelEvent<HTMLDivElement>,
-  ) => {
-    event.preventDefault();
-    event.stopPropagation();
-  };
   const closeFocusedPhoto = () => {
     if (activeIndex === null || closingFocus) return;
     setClosingFocus(true);
@@ -533,7 +519,7 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
       ref={sectionRef}
       className="relative w-full"
       style={{
-        height: "300svh",
+        height: "230svh",
         background: "transparent",
         color: "var(--portfolio-text)",
       }}
@@ -606,11 +592,8 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
         <div
           ref={spiralViewportRef}
           className="absolute right-[1.5%] top-0 z-[20] h-full w-[56%]"
-          onWheel={handleSpiralWheel}
           style={{
-            overscrollBehavior: "contain",
-            overscrollBehaviorY: "contain",
-            touchAction: "none",
+            touchAction: "pan-y pinch-zoom",
             pointerEvents:
               spiralProgress > 0.03 && activePhoto === null
                 ? "auto"

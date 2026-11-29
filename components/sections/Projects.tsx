@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSectionScrollProgress } from "@/hooks/useSectionScrollProgress";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -326,13 +327,6 @@ function SequentialText({
                     0
                   )
                 `,
-                filter: `blur(${lerp(
-                  2,
-                  0,
-                  eased
-                )}px)`,
-                willChange:
-                  "transform, opacity, color, filter",
               }}
             >
               {character}
@@ -466,17 +460,6 @@ function SequentialParagraph({
                     0
                   )
                 `,
-                filter: `blur(${lerp(
-                  1.5,
-                  0,
-                  eased
-                ) + lerp(
-                  0,
-                  1.5,
-                  exitProgress
-                )}px)`,
-                willChange:
-                  "transform, opacity, color, filter",
               }}
             >
               {character}
@@ -806,9 +789,6 @@ export default function Projects() {
   const [loading, setLoading] =
     useState(true);
 
-  const [scrollProgress, setScrollProgress] =
-    useState(0);
-
   useEffect(() => {
     let mounted = true;
 
@@ -856,110 +836,7 @@ export default function Projects() {
     };
   }, []);
 
-  useEffect(() => {
-    let frame = 0;
-    let target = 0;
-    let current = 0;
-    let previous =
-      performance.now();
-
-    const readScroll = () => {
-      const section =
-        sectionRef.current;
-
-      if (!section) return;
-
-      const rect =
-        section.getBoundingClientRect();
-
-      const scrollable =
-        Math.max(
-          section.offsetHeight -
-            window.innerHeight,
-          1
-        );
-
-      target = clamp(
-        -rect.top /
-          scrollable
-      );
-    };
-
-    const animate = (
-      time: number
-    ) => {
-      const delta = Math.min(
-        time - previous,
-        32
-      );
-
-      previous = time;
-
-      const smoothing =
-        1 -
-        Math.pow(
-          0.001,
-          delta / 16.67
-        );
-
-      current +=
-        (target - current) *
-        smoothing;
-
-      if (
-        Math.abs(
-          target - current
-        ) < 0.00005
-      ) {
-        current = target;
-      }
-
-      setScrollProgress(
-        current
-      );
-
-      frame =
-        requestAnimationFrame(
-          animate
-        );
-    };
-
-    readScroll();
-
-    frame =
-      requestAnimationFrame(
-        animate
-      );
-
-    window.addEventListener(
-      "scroll",
-      readScroll,
-      {
-        passive: true,
-      }
-    );
-
-    window.addEventListener(
-      "resize",
-      readScroll
-    );
-
-    return () => {
-      cancelAnimationFrame(
-        frame
-      );
-
-      window.removeEventListener(
-        "scroll",
-        readScroll
-      );
-
-      window.removeEventListener(
-        "resize",
-        readScroll
-      );
-    };
-  }, []);
+  const scrollProgress = useSectionScrollProgress(sectionRef, !loading && projects.length > 0);
 
   if (loading) {
     return (

@@ -31,7 +31,7 @@ const easeOut = (value: number) => {
   return 1 - Math.pow(1 - t, 3);
 };
 
-export default function PublicNavigation() {
+export default function PublicNavigation({ hasPhotography }: { hasPhotography: boolean }) {
   const [visible, setVisible] = useState(false);
   const [activeSection, setActiveSection] = useState("projects");
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -42,16 +42,20 @@ export default function PublicNavigation() {
   const pointer = useRef({ x: 0, y: 0, active: false });
   const rafRef = useRef<number | null>(null);
 
-  const itemCount = NAV_ITEMS.length;
+  const navItems = useMemo(
+    () => NAV_ITEMS.filter(item => item.target !== "photography" || hasPhotography),
+    [hasPhotography],
+  );
+  const itemCount = navItems.length;
 
   const itemStyles = useMemo(
     () =>
-      NAV_ITEMS.map((_, index) => ({
+      navItems.map((_, index) => ({
         baseScale: 1,
         distanceRadius: 125,
         maxScale: index === hoveredIndex ? 1.16 : 1.08,
       })),
-    [hoveredIndex]
+    [hoveredIndex, navItems]
   );
 
   useEffect(() => {
@@ -104,7 +108,7 @@ export default function PublicNavigation() {
     const updateActiveSection = () => {
       frame = 0;
       const readingLine = Math.min(window.innerHeight * 0.34, 260);
-      const sections = NAV_ITEMS
+      const sections = navItems
         .map(({ target }) => {
           const element = resolveSection(target);
           return element ? { target, element } : null;
@@ -141,7 +145,7 @@ export default function PublicNavigation() {
       window.removeEventListener("resize", handleScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [navItems]);
 
   useEffect(() => {
     return () => {
@@ -273,7 +277,7 @@ export default function PublicNavigation() {
         >
           <p className="mb-5 font-mono text-[9px] uppercase tracking-[0.25em]" style={{ color: "var(--portfolio-muted)" }}>Navigate / Sections</p>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = activeSection === item.target;
               return (
                 <button
@@ -328,7 +332,7 @@ export default function PublicNavigation() {
         <div className="pointer-events-none absolute -bottom-3 left-1/2 h-3 w-24 -translate-x-1/2 rounded-b-full bg-black/20 blur-md" />
 
         <div className="flex items-center gap-0.5 md:gap-1">
-          {NAV_ITEMS.map((item, index) => {
+          {navItems.map((item, index) => {
             const active = activeSection === item.target;
             const hovered = hoveredIndex === index;
 

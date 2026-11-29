@@ -326,6 +326,23 @@ export default function Hero() {
             line-height: 0.82;
           }
         }
+        @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+          #hero .hero-title-layer {
+            bottom: 44%;
+          }
+
+          #hero h1, #hero h2 {
+            width: 94%;
+            white-space: normal;
+            font-size: min(9vw, 16svh);
+            line-height: 0.92;
+          }
+
+          #hero .hero-title-left, #hero .hero-title-right {
+            display: block;
+            margin-inline: 0;
+          }
+        }
       `}</style>
     </section>
   );

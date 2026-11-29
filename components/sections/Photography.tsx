@@ -290,7 +290,7 @@ function SpiralScene({
 /* -------------------------------------------------------------------------- */
 /* Main section                                                               */
 /* -------------------------------------------------------------------------- */
-export default function Photography() {
+export default function Photography({ onAvailabilityChange }: { onAvailabilityChange: (available: boolean) => void }) {
   const sectionRef =
     useRef<HTMLElement | null>(null);
   const spiralViewportRef =
@@ -335,6 +335,7 @@ export default function Photography() {
         const data =
           await getPublishedPhotography();
         if (!active) return;
+        onAvailabilityChange(data.length > 0);
         setPhotos(
           [...data].sort(
             (a, b) =>
@@ -353,7 +354,7 @@ export default function Photography() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [onAvailabilityChange]);
   /* ----------------------- Skills-style scroll --------------------------- */
   useEffect(() => {
     let raf = 0;

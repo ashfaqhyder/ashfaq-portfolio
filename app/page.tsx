@@ -27,6 +27,7 @@ const RETURN_KEY = "returning-from-projects";
 export default function Home() {
   // Keep the first render identical on the server and in the browser.
   // Read sessionStorage only after hydration to avoid a className mismatch.
+  const [hasPhotography, setHasPhotography] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [introStateResolved, setIntroStateResolved] = useState(false);
 
@@ -95,7 +96,7 @@ export default function Home() {
           }}
         >
           <PublicLogo />
-          <PublicNavigation />
+          <PublicNavigation hasPhotography={hasPhotography} />
           <PortfolioCursor />
 
           <Hero />
@@ -106,7 +107,7 @@ export default function Home() {
           <Skills />
           <DigitalLab />
           <CreativeLab />
-          <Photography />
+          <Photography onAvailabilityChange={setHasPhotography} />
           <BeyondTheFrame />
           <Contact />
           <Footer />

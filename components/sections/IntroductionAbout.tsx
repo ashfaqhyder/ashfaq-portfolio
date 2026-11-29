@@ -767,7 +767,7 @@ export default function IntroductionAbout() {
       id="introduction"
       className="relative w-full"
       style={{
-        height: "360svh",
+        height: "260svh",
         background: "transparent",
       }}
     >

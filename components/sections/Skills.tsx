@@ -591,8 +591,8 @@ export default function Skills() {
     const deltaX = event.clientX - dragOriginRef.current.x;
     const deltaY = event.clientY - dragOriginRef.current.y;
 
-    // Allow either vertical wheel dragging or horizontal dragging.
-    // The larger movement axis determines the direction.
+    // On touchscreens vertical swipes belong to the page.
+    if (event.pointerType === "touch" && Math.abs(deltaY) >= Math.abs(deltaX)) return;
     const distance =
       Math.abs(deltaY) >= Math.abs(deltaX)
         ? deltaY
@@ -640,6 +640,7 @@ export default function Skills() {
     pendingSkillRef.current = null;
 
     if (
+      event.type !== "pointercancel" &&
       !dragMovedRef.current &&
       pendingSkill !== null &&
       Number.isFinite(pendingSkill)
@@ -710,7 +711,7 @@ export default function Skills() {
       ref={sectionRef}
       className="relative w-full"
       style={{
-        height: "350svh",
+        height: "250svh",
         background: "transparent",
         color: "var(--portfolio-text)",
       }}
@@ -893,9 +894,9 @@ export default function Skills() {
 
               {/* WHEEL */}
               <div
-                className="relative mx-auto mt-1 h-[4.5rem] w-full max-w-[21rem] select-none overflow-hidden touch-none bg-transparent sm:mt-2 sm:h-[8rem] md:mx-0 md:mt-0 md:h-[25rem] md:max-w-[29rem] md:-ml-64 md:left-auto lg:-ml-64 lg:h-[31rem]"
+                className="relative mx-auto mt-1 h-[4.5rem] w-full max-w-[21rem] select-none overflow-hidden bg-transparent sm:mt-2 sm:h-[8rem] md:mx-0 md:mt-0 md:h-[25rem] md:max-w-[29rem] md:-ml-64 md:left-auto lg:-ml-64 lg:h-[31rem]"
                 style={{
-                  touchAction: "none",
+                  touchAction: "pan-y pinch-zoom",
                   cursor: dragging ? "grabbing" : "grab",
                 }}
                 role="listbox"

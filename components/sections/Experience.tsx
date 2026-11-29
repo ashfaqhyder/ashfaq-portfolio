@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSectionScrollProgress } from "@/hooks/useSectionScrollProgress";
 import {
   Experience as ExperienceType,
   getPublishedExperience,
@@ -136,13 +137,6 @@ function SequentialText({
                     0
                   )
                 `,
-                filter: `blur(${lerp(
-                  2,
-                  0,
-                  eased
-                )}px)`,
-                willChange:
-                  "transform, opacity, color, filter",
               }}
             >
               {character}
@@ -255,13 +249,6 @@ function SequentialParagraph({
                     0
                   )
                 `,
-                filter: `blur(${lerp(
-                  1.5,
-                  0,
-                  eased
-                )}px)`,
-                willChange:
-                  "transform, opacity, color, filter",
               }}
             >
               {character}
@@ -282,9 +269,6 @@ export default function Experience() {
 
   const [loading, setLoading] =
     useState(true);
-
-  const [scrollProgress, setScrollProgress] =
-    useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -324,113 +308,7 @@ export default function Experience() {
     };
   }, []);
 
-  useEffect(() => {
-    let animationFrame = 0;
-
-    let targetProgress = 0;
-    let currentProgress = 0;
-
-    let previousTime =
-      performance.now();
-
-    const readScroll = () => {
-      const section =
-        sectionRef.current;
-
-      if (!section) return;
-
-      const rect =
-        section.getBoundingClientRect();
-
-      const scrollableHeight =
-        Math.max(
-          section.offsetHeight -
-            window.innerHeight,
-          1
-        );
-
-      targetProgress = clamp(
-        -rect.top /
-          scrollableHeight
-      );
-    };
-
-    const animate = (
-      time: number
-    ) => {
-      const delta = Math.min(
-        time - previousTime,
-        32
-      );
-
-      previousTime = time;
-
-      const smoothing =
-        1 -
-        Math.pow(
-          0.001,
-          delta / 16.67
-        );
-
-      currentProgress +=
-        (targetProgress -
-          currentProgress) *
-        smoothing;
-
-      if (
-        Math.abs(
-          targetProgress -
-            currentProgress
-        ) < 0.00005
-      ) {
-        currentProgress =
-          targetProgress;
-      }
-
-      setScrollProgress(
-        currentProgress
-      );
-
-      animationFrame =
-        requestAnimationFrame(
-          animate
-        );
-    };
-
-    readScroll();
-
-    animationFrame =
-      requestAnimationFrame(
-        animate
-      );
-
-    window.addEventListener(
-      "scroll",
-      readScroll,
-      { passive: true }
-    );
-
-    window.addEventListener(
-      "resize",
-      readScroll
-    );
-
-    return () => {
-      cancelAnimationFrame(
-        animationFrame
-      );
-
-      window.removeEventListener(
-        "scroll",
-        readScroll
-      );
-
-      window.removeEventListener(
-        "resize",
-        readScroll
-      );
-    };
-  }, []);
+  const scrollProgress = useSectionScrollProgress(sectionRef, !loading && experiences.length > 0);
 
   if (loading) {
     return (

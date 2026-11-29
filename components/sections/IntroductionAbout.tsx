@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSectionScrollProgress } from "@/hooks/useSectionScrollProgress";
 
 import {
   defaultHomepageSettings,
@@ -198,25 +199,12 @@ function SequentialText({
                     eased
                   )}px, 0)`,
 
-                filter:
-                  `blur(${lerp(
-                    2,
-                    0,
-                    eased
-                  )}px)`,
-
                 opacity:
                   lerp(
                     0.72,
                     1,
                     eased
                   ),
-
-                willChange:
-                  "transform, color, filter, opacity",
-
-                transition:
-                  "color 120ms linear, filter 160ms ease-out",
 
                 whiteSpace:
                   "pre",
@@ -424,11 +412,6 @@ export default function IntroductionAbout() {
       defaultAboutSettings
     );
 
-  const [
-    scrollProgress,
-    setScrollProgress,
-  ] = useState(0);
-
   /* =======================================================
      CMS
   ======================================================= */
@@ -470,135 +453,7 @@ export default function IntroductionAbout() {
     };
   }, []);
 
-  /* =======================================================
-     SMOOTH VISUAL SCROLL
-
-     Native scrolling remains untouched.
-  ======================================================= */
-
-  useEffect(() => {
-    let animationFrame = 0;
-
-    let targetProgress = 0;
-    let visualProgress = 0;
-
-    let lastTime =
-      performance.now();
-
-    const getTargetProgress =
-      () => {
-        const section =
-          sectionRef.current;
-
-        if (!section) {
-          return 0;
-        }
-
-        const rect =
-          section.getBoundingClientRect();
-
-        const distance =
-          Math.max(
-            section.offsetHeight -
-              window.innerHeight,
-            1
-          );
-
-        const travelled =
-          -rect.top;
-
-        return clamp(
-          travelled / distance
-        );
-      };
-
-    const updateTarget = () => {
-      targetProgress =
-        getTargetProgress();
-    };
-
-    const animate = (
-      time: number
-    ) => {
-      const delta =
-        Math.min(
-          time - lastTime,
-          32
-        );
-
-      lastTime = time;
-
-      const difference =
-        targetProgress -
-        visualProgress;
-
-      const smoothing =
-        1 -
-        Math.pow(
-          0.0015,
-          delta / 16.67
-        );
-
-      visualProgress +=
-        difference *
-        smoothing;
-
-      if (
-        Math.abs(
-          targetProgress -
-            visualProgress
-        ) < 0.00012
-      ) {
-        visualProgress =
-          targetProgress;
-      }
-
-      setScrollProgress(
-        visualProgress
-      );
-
-      animationFrame =
-        requestAnimationFrame(
-          animate
-        );
-    };
-
-    updateTarget();
-
-    animationFrame =
-      requestAnimationFrame(
-        animate
-      );
-
-    window.addEventListener(
-      "scroll",
-      updateTarget,
-      {
-        passive: true,
-      }
-    );
-
-    window.addEventListener(
-      "resize",
-      updateTarget
-    );
-
-    return () => {
-      cancelAnimationFrame(
-        animationFrame
-      );
-
-      window.removeEventListener(
-        "scroll",
-        updateTarget
-      );
-
-      window.removeEventListener(
-        "resize",
-        updateTarget
-      );
-    };
-  }, []);
+  const scrollProgress = useSectionScrollProgress(sectionRef);
 
   /* =======================================================
      CMS VALUES

@@ -515,148 +515,19 @@ export default function IntroductionAbout() {
       ? `${aboutTitle} ${aboutAccent}`
       : aboutTitle;
 
-  /* =======================================================
-     GLOBAL TIMELINE
+  // The heading enters with the page. Only the handoff to About is pinned.
+  const heroTransition = easeInOutCubic(range(scrollProgress, 0, 0.18));
+  const introLetters = easeInOutCubic(range(scrollProgress, 0, 0.28));
+  const introSupporting = easeOutCubic(range(scrollProgress, 0, 0.14));
+  const introExit = easeInOutCubic(range(scrollProgress, 0.36, 0.54));
+  const introOpacity = 1 - introExit;
+  const introFinalY = -48 * introExit;
+  const introScale = lerp(1, 0.965, introExit);
 
-     Introduction remains unchanged.
-
-     About receives a longer, more deliberate window.
-  ======================================================= */
-
-  const heroTransition =
-    easeInOutCubic(
-      range(
-        scrollProgress,
-        0,
-        0.18
-      )
-    );
-
-  const introEnter =
-    easeOutCubic(
-      range(
-        scrollProgress,
-        0.12,
-        0.34
-      )
-    );
-
-  const introLetters =
-    easeInOutCubic(
-      range(
-        scrollProgress,
-        0.34,
-        0.67
-      )
-    );
-
-  const introExit =
-    easeInOutCubic(
-      range(
-        scrollProgress,
-        0.72,
-        0.82
-      )
-    );
-
-  /*
-   * ABOUT:
-   *
-   * 0.78 → 0.84
-   * Scene arrives.
-   *
-   * 0.84 → 0.91
-   * Main text resolves.
-   *
-   * 0.91 → 0.96
-   * Supporting content arrives.
-   *
-   * 0.96 → 1.00
-   * Final hold.
-   */
-
-  const aboutEnter =
-    easeOutCubic(
-      range(
-        scrollProgress,
-        0.78,
-        0.87
-      )
-    );
-
-  const aboutLetters =
-    easeInOutCubic(
-      range(
-        scrollProgress,
-        0.855,
-        0.955
-      )
-    );
-
-  const aboutDetails =
-    easeOutCubic(
-      range(
-        scrollProgress,
-        0.91,
-        0.97
-      )
-    );
-
-  const aboutSocials =
-    easeOutCubic(
-      range(
-        scrollProgress,
-        0.935,
-        0.985
-      )
-    );
-
-  /* =======================================================
-     INTRO
-  ======================================================= */
-
-  const introY =
-    lerp(
-      100,
-      0,
-      introEnter
-    );
-
-  const introOpacity =
-    introEnter *
-    lerp(
-      1,
-      0,
-      introExit
-    );
-
-  const introFinalY =
-    introY +
-    lerp(
-      0,
-      -48,
-      introExit
-    );
-
-  const introScale =
-    lerp(
-      1,
-      0.965,
-      introExit
-    );
-
-  const introSupporting =
-    easeOutCubic(
-      range(
-        scrollProgress,
-        0.36,
-        0.47
-      )
-    );
-
-  /* =======================================================
-     ABOUT SCENE
-  ======================================================= */
+  const aboutEnter = easeOutCubic(range(scrollProgress, 0.44, 0.64));
+  const aboutLetters = easeInOutCubic(range(scrollProgress, 0.52, 0.72));
+  const aboutDetails = easeOutCubic(range(scrollProgress, 0.60, 0.76));
+  const aboutSocials = easeOutCubic(range(scrollProgress, 0.65, 0.78));
 
   const aboutY =
     lerp(
@@ -686,8 +557,8 @@ export default function IntroductionAbout() {
     easeOutCubic(
       range(
         scrollProgress,
-        0.79,
-        0.90
+        0.46,
+        0.66
       )
     );
 
@@ -723,8 +594,8 @@ export default function IntroductionAbout() {
     easeOutCubic(
       range(
         scrollProgress,
-        0.815,
-        0.90
+        0.49,
+        0.67
       )
     );
 
@@ -771,6 +642,7 @@ export default function IntroductionAbout() {
         background: "transparent",
       }}
     >
+      <span id="about" aria-hidden="true" className="pointer-events-none absolute" style={{ top: "calc(94% - 94svh)" }} />
       <div
         className="sticky top-0 h-[100svh] w-full overflow-hidden"
         style={{
@@ -912,7 +784,6 @@ export default function IntroductionAbout() {
         ================================================= */}
 
         <div
-          id="about"
           className="absolute inset-0 flex items-center"
           style={{
             opacity:

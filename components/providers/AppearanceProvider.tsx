@@ -52,9 +52,10 @@ export default function AppearanceProvider({
       return;
     }
 
-    let cancelled = false;
+    let latestRequest = 0;
 
     async function loadAppearance() {
+      const request = ++latestRequest;
       try {
         const response = await fetch(
           "/api/admin/appearance",
@@ -84,7 +85,7 @@ export default function AppearanceProvider({
           );
         }
 
-        if (!cancelled) {
+        if (request === latestRequest) {
           const loadedSettings =
             {
               ...defaultAppearanceSettings,
@@ -103,10 +104,21 @@ export default function AppearanceProvider({
       }
     }
 
-    loadAppearance();
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadAppearance();
+    };
+    const refreshOnRestore = (event: PageTransitionEvent) => {
+      if (event.persisted) void loadAppearance();
+    };
+
+    void loadAppearance();
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    window.addEventListener("pageshow", refreshOnRestore);
 
     return () => {
-      cancelled = true;
+      latestRequest++;
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      window.removeEventListener("pageshow", refreshOnRestore);
     };
   }, [isAdmin]);
 

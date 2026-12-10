@@ -667,6 +667,19 @@ export default function Photography({ onAvailabilityChange }: { onAvailabilityCh
               </div>
             ) : null}
           </div>
+          {webglAvailable && spiralActive && !activePhoto && (
+            <p
+              className="pointer-events-none absolute inset-x-2 bottom-6 text-center font-mono text-xs leading-snug"
+              style={{ color: "var(--portfolio-muted)" }}
+            >
+              <span className="hidden pointer-coarse:inline">
+                Swipe sideways on the photos to loop through them.
+              </span>
+              <span className="pointer-coarse:hidden">
+                Scroll sideways or hold Shift and scroll over the photos to loop through them.
+              </span>
+            </p>
+          )}
         </div>
         {/* ---------------------------------------------------------------- */}
         {/* Focused photograph + inline details                             */}

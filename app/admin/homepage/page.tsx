@@ -335,7 +335,7 @@ export default function HomepageAdminPage() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-black text-white">
+      <main className="cms-workspace flex items-center justify-center">
         <p className="text-sm text-neutral-500">
           Checking authentication...
         </p>
@@ -353,9 +353,9 @@ export default function HomepageAdminPage() {
    */
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
-      <section className="px-6 py-8 md:px-10 lg:px-14">
-        <div className="mx-auto max-w-5xl">
+    <main className="cms-workspace">
+      <section>
+        <div>
 
           {/* HEADER */}
 
@@ -364,7 +364,7 @@ export default function HomepageAdminPage() {
               CMS / Homepage
             </p>
 
-            <h1 className="mt-4 text-4xl font-medium tracking-tight md:text-5xl">
+            <h1 className="cms-page-title">
               Homepage
             </h1>
 
@@ -397,7 +397,7 @@ export default function HomepageAdminPage() {
               {/* HERO                                */}
               {/* ================================== */}
 
-              <section className="rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
+              <section className="cms-editor-panel p-6 md:p-8">
                 <SectionHeader
                   number="01"
                   title="Hero"
@@ -479,7 +479,7 @@ export default function HomepageAdminPage() {
               {/* INTRODUCTION                        */}
               {/* ================================== */}
 
-              <section className="rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
+              <section className="cms-editor-panel p-6 md:p-8">
                 <SectionHeader
                   number="02"
                   title="Introduction"
@@ -546,7 +546,7 @@ export default function HomepageAdminPage() {
               {/* CAPABILITIES                        */}
               {/* ================================== */}
 
-              <section className="rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
+              <section className="cms-editor-panel p-6 md:p-8">
                 <SectionHeader
                   number="03"
                   title="Capabilities"
@@ -734,7 +734,7 @@ export default function HomepageAdminPage() {
               {/* CONTACT                             */}
               {/* ================================== */}
 
-              <section className="rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
+              <section className="cms-editor-panel p-6 md:p-8">
                 <SectionHeader
                   number="04"
                   title="Contact"

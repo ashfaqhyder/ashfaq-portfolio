@@ -360,7 +360,7 @@ export default function AchievementsAdminPage() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center cms-page">
+      <main className="cms-workspace flex items-center justify-center">
         <div className="flex items-center gap-3 text-sm cms-muted">
           <span className="h-2 w-2 animate-pulse rounded-full cms-accent-bg" />
           Checking authentication...
@@ -370,9 +370,9 @@ export default function AchievementsAdminPage() {
   }
 
   return (
-    <main className="min-h-screen cms-page">
-      <section className="px-5 py-6 md:px-8 md:py-8 xl:px-12">
-        <div className="mx-auto max-w-[1500px]">
+    <main className="cms-workspace">
+      <section>
+        <div>
           <header className="relative border-b pb-8 cms-border">
             <div className="relative flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-3xl">
@@ -382,7 +382,7 @@ export default function AchievementsAdminPage() {
                   </span>
                   <span className="text-[9px] uppercase tracking-[0.22em] cms-accent">CMS / Achievements</span>
                 </div>
-                <h1 className="text-[clamp(2.5rem,5vw,4rem)] font-semibold leading-[0.92] tracking-[-0.055em]">
+                <h1 className="cms-page-title">
                   Achievements
                 </h1>
                 <p className="mt-4 max-w-2xl text-sm leading-6 cms-muted">
@@ -414,7 +414,7 @@ export default function AchievementsAdminPage() {
               </button>
           </div>
 
-          <section className="mt-6 border-b pb-6 cms-border">
+          <section className="cms-editor-panel mt-6 p-6 md:p-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full border cms-border">
@@ -697,7 +697,7 @@ function AchievementFormPanel({
   closeForm: () => void;
 }) {
   return (
-    <form onSubmit={submit} className="overflow-hidden rounded-2xl border cms-panel">
+    <form onSubmit={submit} className="cms-editor-panel overflow-hidden">
       <div className="border-b p-6 cms-border md:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>

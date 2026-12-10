@@ -89,8 +89,8 @@ export default function SeoPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#050505] px-6 py-10 text-[#F5F5F5] lg:px-10">
-        <div className="mx-auto max-w-6xl">
+      <main className="cms-workspace">
+        <div>
           <p className="text-sm text-[#8A8A8A]">
             Loading SEO settings...
           </p>
@@ -100,8 +100,8 @@ export default function SeoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#F5F5F5]">
-      <div className="mx-auto max-w-6xl px-6 py-10 lg:px-10">
+    <main className="cms-workspace">
+      <div>
         <div className="mb-12 border-b border-[#252525] pb-8">
           <p
             className="mb-3 text-xs font-medium tracking-[0.28em]"
@@ -110,7 +110,7 @@ export default function SeoPage() {
             ADMIN / SEO
           </p>
 
-          <h1 className="text-4xl font-semibold tracking-tight">
+          <h1 className="cms-page-title">
             Search Engine Optimization
           </h1>
 
@@ -142,7 +142,7 @@ export default function SeoPage() {
           onSubmit={handleSubmit}
           className="space-y-10"
         >
-          <section className="border border-[#252525] bg-[#0B0B0B] p-6 lg:p-8">
+          <section className="cms-editor-panel p-6 lg:p-8">
             <div className="mb-8">
               <p
                 className="mb-2 text-xs tracking-[0.22em]"
@@ -215,7 +215,7 @@ export default function SeoPage() {
             </div>
           </section>
 
-          <section className="border border-[#252525] bg-[#0B0B0B] p-6 lg:p-8">
+          <section className="cms-editor-panel p-6 lg:p-8">
             <div className="mb-8">
               <p
                 className="mb-2 text-xs tracking-[0.22em]"
@@ -250,7 +250,7 @@ export default function SeoPage() {
             </div>
           </section>
 
-          <section className="border border-[#252525] bg-[#0B0B0B] p-6 lg:p-8">
+          <section className="cms-editor-panel p-6 lg:p-8">
             <div className="mb-8">
               <p
                 className="mb-2 text-xs tracking-[0.22em]"
@@ -326,7 +326,7 @@ export default function SeoPage() {
             </div>
           </section>
 
-          <section className="border border-[#252525] bg-[#0B0B0B] p-6 lg:p-8">
+          <section className="cms-editor-panel p-6 lg:p-8">
             <div className="mb-8">
               <p
                 className="mb-2 text-xs tracking-[0.22em]"

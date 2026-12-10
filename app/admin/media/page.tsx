@@ -244,8 +244,8 @@ export default function MediaLibraryPage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-[#F5F5F5]">
-      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
+    <main className="cms-workspace">
+      <div>
         <header className="mb-10 border-b border-[#252525] pb-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -256,7 +256,7 @@ export default function MediaLibraryPage() {
                 ADMIN / MEDIA LIBRARY
               </p>
 
-              <h1 className="text-4xl font-semibold tracking-tight">
+              <h1 className="cms-page-title">
                 Media Library
               </h1>
 
@@ -296,7 +296,7 @@ export default function MediaLibraryPage() {
         )}
 
         {showForm && (
-          <section className="mb-10 border border-[#252525] bg-[#0B0B0B] p-6 lg:p-8">
+          <section className="cms-editor-panel mb-10 p-6 lg:p-8">
             <div className="mb-8 flex items-start justify-between gap-6">
               <div>
                 <p

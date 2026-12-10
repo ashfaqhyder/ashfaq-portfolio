@@ -318,7 +318,7 @@ export default function DashboardPage() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
+      <main className="cms-workspace flex items-center justify-center">
         <p className="text-sm text-neutral-500">
           Checking authentication...
         </p>
@@ -333,8 +333,8 @@ export default function DashboardPage() {
    */
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
-      <div className="mx-auto max-w-[1500px] px-6 py-10 md:px-10 lg:px-14 lg:py-14">
+    <main className="cms-workspace">
+      <div>
 
         {/* HEADER */}
 
@@ -345,7 +345,7 @@ export default function DashboardPage() {
 
           <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+              <h1 className="cms-page-title">
                 Dashboard
               </h1>
 
@@ -379,7 +379,7 @@ export default function DashboardPage() {
 
         {/* PRIMARY STATS */}
 
-        <section className="mt-10">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
           <div className="grid gap-px overflow-hidden rounded-2xl border border-neutral-900 bg-transparent md:grid-cols-2 xl:grid-cols-4">
 
             <StatCard
@@ -418,7 +418,7 @@ export default function DashboardPage() {
 
         {/* EXTENDED CONTENT */}
 
-        <section className="mt-10">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
           <div className="mb-5">
             <p className="text-[10px] tracking-[0.25em] text-neutral-700">
               CONTENT OVERVIEW
@@ -475,7 +475,7 @@ export default function DashboardPage() {
 
         {/* CURRENT EXPERIENCE */}
 
-        <section className="mt-10">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
           <div className="mb-5 flex items-end justify-between">
             <div>
               <p className="text-[10px] tracking-[0.25em] text-neutral-700">
@@ -571,7 +571,7 @@ export default function DashboardPage() {
 
         {/* PORTFOLIO HEALTH */}
 
-        <section className="mt-10">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
           <div className="mb-5">
             <p className="text-[10px] tracking-[0.25em] text-neutral-700">
               PUBLIC VISIBILITY
@@ -629,7 +629,7 @@ export default function DashboardPage() {
 
         {/* QUICK ACTIONS */}
 
-        <section className="mt-10">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
           <div className="mb-5">
             <p className="text-[10px] tracking-[0.25em] text-neutral-700">
               QUICK ACTIONS

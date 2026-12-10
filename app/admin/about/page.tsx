@@ -105,12 +105,7 @@ export default function AboutAdminPage() {
   return (
     <>
       {cmsStyle}
-      <main
-        className="min-h-full p-6 text-[var(--portfolio-text)] md:p-10"
-        style={{
-          backgroundColor: "var(--portfolio-background)",
-          color: "var(--portfolio-text)",
-        }}
+      <main className="cms-workspace"
       >
         <div className="max-w-5xl">
           <p className="text-sm text-[var(--portfolio-muted)]">
@@ -125,14 +120,14 @@ export default function AboutAdminPage() {
   return (
     <>
       {cmsStyle}
-      <main className="min-h-full p-6 text-[var(--portfolio-text)] md:p-10">
-      <div className="mx-auto max-w-5xl">
+      <main className="cms-workspace">
+      <div>
         <div className="mb-10">
           <p className="text-xs uppercase tracking-[0.25em] text-[var(--portfolio-muted)]">
             Content Management
           </p>
 
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          <h1 className="cms-page-title">
             About
           </h1>
 
@@ -148,7 +143,7 @@ export default function AboutAdminPage() {
           className="space-y-10"
         >
           {/* Main Content */}
-          <section className="rounded-2xl border border-[var(--portfolio-border)] bg-transparent p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-7">
               <p className="text-xs uppercase tracking-[0.2em] text-[var(--portfolio-muted)]">
                 Main Content
@@ -212,7 +207,7 @@ export default function AboutAdminPage() {
           </section>
 
           {/* Personal Details */}
-          <section className="rounded-2xl border border-[var(--portfolio-border)] bg-transparent p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-7">
               <p className="text-xs uppercase tracking-[0.2em] text-[var(--portfolio-muted)]">
                 Personal Details
@@ -262,7 +257,7 @@ export default function AboutAdminPage() {
           </section>
 
           {/* Contact */}
-          <section className="rounded-2xl border border-[var(--portfolio-border)] bg-transparent p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-7">
               <p className="text-xs uppercase tracking-[0.2em] text-[var(--portfolio-muted)]">
                 Contact & Social

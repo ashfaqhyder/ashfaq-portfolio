@@ -226,15 +226,15 @@ export default function CreativeLabAdminPage() {
   }
 
   return (
-    <main className="p-6 md:p-10">
-      <div className="mx-auto max-w-6xl">
+    <main className="cms-workspace">
+      <div>
         {/* Header */}
         <div className="mb-10">
           <p className="text-xs uppercase tracking-[0.25em] text-neutral-500">
             Content Management
           </p>
 
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          <h1 className="cms-page-title">
             Creative Lab
           </h1>
 
@@ -252,7 +252,7 @@ export default function CreativeLabAdminPage() {
         </div>
 
         {/* Editor */}
-        <section className="mb-12 rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+        <section className="cms-editor-panel mb-12 p-6 md:p-8">
           <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">

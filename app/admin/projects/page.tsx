@@ -472,7 +472,7 @@ export default function ProjectsAdminPage() {
 
   if (checking) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#050505] text-white">
+      <main className="cms-workspace flex items-center justify-center">
         <p className="text-sm text-neutral-500">
           Checking authentication...
         </p>
@@ -481,9 +481,9 @@ export default function ProjectsAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white">
-      <section className="px-6 py-8 md:px-10 lg:px-14">
-        <div className="mx-auto max-w-7xl">
+    <main className="cms-workspace">
+      <section>
+        <div>
 
           {/* Header */}
           <header className="border-b border-neutral-900 pb-8">
@@ -493,7 +493,7 @@ export default function ProjectsAdminPage() {
                   CMS / Projects
                 </p>
 
-                <h1 className="mt-3 text-4xl font-medium tracking-tight md:text-5xl">
+                <h1 className="cms-page-title">
                   Projects
                 </h1>
 
@@ -556,7 +556,7 @@ export default function ProjectsAdminPage() {
           )}
 
           {/* Editor */}
-          <section className="mt-10 rounded-2xl border border-neutral-900 bg-[#080808]">
+          <section className="cms-editor-panel mt-10">
             <div className="border-b border-neutral-900 px-6 py-6 md:px-8">
               <div className="flex items-start justify-between gap-6">
                 <div>

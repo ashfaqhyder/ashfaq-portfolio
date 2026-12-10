@@ -1150,3 +1150,41 @@ body::before {
   body::before { position: fixed; height: 100dvh; }
   [data-admin-theme="true"], [data-admin-content] { min-height: 100dvh; }
 }
+
+/* Shared CMS editor layout, based on the About editor. */
+[data-admin-content] .cms-workspace {
+  box-sizing: content-box;
+  min-width: 0;
+  max-width: 64rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 4.5rem 1.5rem 1.5rem;
+  color: var(--portfolio-text);
+}
+
+.cms-workspace .cms-page-title {
+  margin-top: 0.75rem;
+  font-size: 2.25rem;
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+
+.cms-workspace .cms-editor-panel {
+  min-width: 0;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 1rem;
+  background: transparent;
+}
+
+.cms-workspace :where(input:not([type]), input[type="text"], input[type="email"], input[type="url"], input[type="number"], select, textarea):focus-visible {
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  [data-admin-content] .cms-workspace {
+    padding: 2.5rem;
+  }
+}

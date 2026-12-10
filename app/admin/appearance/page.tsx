@@ -243,8 +243,8 @@ export default function AppearanceAdminPage() {
 
   if (loading) {
     return (
-      <main className="p-6 md:p-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="cms-workspace">
+        <div>
           <p className="text-sm text-neutral-500">
             Loading Appearance settings...
           </p>
@@ -254,8 +254,8 @@ export default function AppearanceAdminPage() {
   }
 
   return (
-    <main className="p-6 md:p-10">
-      <div className="mx-auto max-w-5xl">
+    <main className="cms-workspace">
+      <div>
 
         {/* Header */}
         <div className="mb-10">
@@ -263,7 +263,7 @@ export default function AppearanceAdminPage() {
             Site Configuration
           </p>
 
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+          <h1 className="cms-page-title">
             Appearance
           </h1>
 
@@ -295,7 +295,7 @@ export default function AppearanceAdminPage() {
           {/* THEME PRESETS                                      */}
           {/* ================================================= */}
 
-          <section id="theme-presets" className="scroll-mt-24 rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section id="theme-presets" className="cms-editor-panel scroll-mt-24 p-6 md:p-8">
             <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">
@@ -427,7 +427,7 @@ export default function AppearanceAdminPage() {
           {/* COLORS                                            */}
           {/* ================================================= */}
 
-          <section id="color-system" className="scroll-mt-24 rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section id="color-system" className="cms-editor-panel scroll-mt-24 p-6 md:p-8">
 
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">
@@ -586,7 +586,7 @@ export default function AppearanceAdminPage() {
           {/* MOTION                                             */}
           {/* ================================================= */}
 
-          <section id="motion-settings" className="scroll-mt-24 rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section id="motion-settings" className="cms-editor-panel scroll-mt-24 p-6 md:p-8">
 
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">
@@ -654,7 +654,7 @@ export default function AppearanceAdminPage() {
           {/* CURRENT VALUES                                     */}
           {/* ================================================= */}
 
-          <section id="current-configuration" className="scroll-mt-24 rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section id="current-configuration" className="cms-editor-panel scroll-mt-24 p-6 md:p-8">
 
             <div className="mb-6">
               <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">

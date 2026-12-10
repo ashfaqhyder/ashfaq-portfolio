@@ -124,8 +124,8 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-black px-6 py-12 text-white md:px-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="cms-workspace">
+        <div>
           <p className="text-sm text-neutral-500">
             Loading settings...
           </p>
@@ -135,14 +135,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-black px-6 py-12 text-white md:px-10">
-      <div className="mx-auto max-w-5xl">
+    <main className="cms-workspace">
+      <div>
         <header className="mb-12">
           <p className="mb-3 text-xs uppercase tracking-[0.3em] text-neutral-500">
             SITE CONFIGURATION
           </p>
 
-          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+          <h1 className="cms-page-title">
             Settings
           </h1>
 
@@ -158,7 +158,7 @@ export default function SettingsPage() {
           className="space-y-8"
         >
           {/* Site Status */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 01 / SITE STATUS
@@ -223,7 +223,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Contact */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 02 / CONTACT
@@ -255,7 +255,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Social */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 03 / SOCIAL
@@ -346,7 +346,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Content Defaults */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 04 / CONTENT DEFAULTS
@@ -403,7 +403,7 @@ export default function SettingsPage() {
           </section>
 
           {/* CMS Preferences */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 05 / CMS PREFERENCES
@@ -442,7 +442,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Site Defaults */}
-          <section className="border border-neutral-800 bg-neutral-950 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-8">
               <p className="text-xs uppercase tracking-[0.25em] text-neutral-600">
                 06 / LOCALIZATION
@@ -538,7 +538,7 @@ export default function SettingsPage() {
           </div>
 
           {/* Danger Zone */}
-          <section className="border border-red-950/60 bg-red-950/5 p-6 md:p-8">
+          <section className="cms-editor-panel p-6 md:p-8">
             <div className="mb-6">
               <p className="text-xs uppercase tracking-[0.25em] text-red-900">
                 07 / DANGER ZONE

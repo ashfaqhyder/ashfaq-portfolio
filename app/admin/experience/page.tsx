@@ -251,7 +251,7 @@ export default function ExperiencePage() {
 
   if (checking) {
     return (
-      <main className="min-h-screen bg-black text-white flex items-center justify-center">
+      <main className="cms-workspace flex items-center justify-center">
         <p className="text-neutral-500">
           Checking authentication...
         </p>
@@ -260,8 +260,8 @@ export default function ExperiencePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white px-6 py-10 md:px-10 lg:px-16">
-      <div className="mx-auto max-w-7xl">
+    <main className="cms-workspace">
+      <div>
 
         {/* HEADER */}
 
@@ -272,7 +272,7 @@ export default function ExperiencePage() {
               ASHFAQ HYDER / ADMIN
             </p>
 
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
+            <h1 className="cms-page-title">
               Experience
             </h1>
 
@@ -296,7 +296,7 @@ export default function ExperiencePage() {
 
         {/* FORM */}
 
-        <section className="mt-10 rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
+        <section className="cms-editor-panel mt-10 p-6 md:p-8">
 
           <div className="mb-8">
             <p className="text-xs tracking-[0.2em] text-neutral-600">

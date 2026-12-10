@@ -44,8 +44,8 @@ export default function PreviewPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-black px-6 py-12 text-white md:px-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="cms-workspace">
+        <div>
           <p className="text-sm text-neutral-500">
             Loading preview...
           </p>
@@ -56,13 +56,13 @@ export default function PreviewPage() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-black px-6 py-12 text-white md:px-10">
-        <div className="mx-auto max-w-5xl">
+      <main className="cms-workspace">
+        <div>
           <p className="mb-3 text-xs uppercase tracking-[0.3em] text-neutral-500">
             CMS / PREVIEW
           </p>
 
-          <h1 className="text-4xl font-semibold">
+          <h1 className="cms-page-title">
             Preview unavailable
           </h1>
 
@@ -143,15 +143,15 @@ export default function PreviewPage() {
   };
 
   return (
-    <main className="min-h-screen bg-black px-6 py-12 text-white md:px-10">
-      <div className="mx-auto max-w-6xl">
+    <main className="cms-workspace">
+      <div>
         <header className="mb-10 flex flex-col gap-6 border-b border-neutral-800 pb-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="mb-3 text-xs uppercase tracking-[0.3em] text-neutral-500">
               CMS / CONTENT PREVIEW
             </p>
 
-            <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+            <h1 className="cms-page-title">
               Preview
             </h1>
 
@@ -170,7 +170,7 @@ export default function PreviewPage() {
           </Link>
         </header>
 
-        <section className="mb-10 border border-[var(--portfolio-accent)] bg-neutral-950 p-6 md:p-8">
+        <section className="cms-editor-panel mb-10 p-6 md:p-8">
           <div className="flex items-start gap-4">
             <div
               className="mt-1 h-2 w-2 shrink-0 rounded-full"

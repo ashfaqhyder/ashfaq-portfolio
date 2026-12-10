@@ -102,9 +102,9 @@ export default function ScreenCultureAdminPage() {
 
   if (checking) return <div className="flex min-h-[55vh] items-center justify-center" style={{ color: "var(--portfolio-muted)" }}><LoaderCircle className="animate-spin" size={18} /></div>;
   return (
-    <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8" style={{ color: "var(--portfolio-text)" }}>
+    <main className="cms-workspace" style={{ color: "var(--portfolio-text)" }}>
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div><p className="font-mono text-[10px] uppercase tracking-[.3em]" style={{ color: "var(--portfolio-accent)" }}>Portfolio / CMS</p><h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Screen Culture</h1><p className="mt-2 max-w-xl text-sm" style={{ color: "var(--portfolio-muted)" }}>Manage the posters that appear in Beyond the Frame. Images remain wherever their public URLs are hosted.</p></div>
+        <div><p className="font-mono text-[10px] uppercase tracking-[.3em]" style={{ color: "var(--portfolio-accent)" }}>Portfolio / CMS</p><h1 className="cms-page-title">Screen Culture</h1><p className="mt-2 max-w-xl text-sm" style={{ color: "var(--portfolio-muted)" }}>Manage the posters that appear in Beyond the Frame. Images remain wherever their public URLs are hosted.</p></div>
         <button onClick={() => void refresh()} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm" style={{ borderColor: "var(--portfolio-border)" }}><RefreshCw size={14}/> Refresh</button>
       </header>
 

@@ -1,0 +1,95 @@
+.dock {
+  position: fixed;
+  z-index: 105;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: end;
+  gap: 0.45rem;
+  color: var(--portfolio-text);
+}
+.avatar {
+  width: 3.25rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.bubble,
+.panel {
+  background: var(--portfolio-background);
+  color: var(--portfolio-text);
+  border: 1px solid var(--portfolio-border);
+  border-radius: 1rem;
+}
+.bubble {
+  max-width: min(14rem, 60vw);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.8rem;
+  text-align: start;
+}
+.panel {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.1rem;
+}
+.panel::backdrop {
+  background: rgb(0 0 0 / 0.25);
+}
+.panel header,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.panel form,
+.panel label {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.panel label,
+.panel p,
+.panel a,
+.panel button,
+.panel select,
+.panel textarea {
+  font-size: 0.875rem;
+}
+.panel textarea,
+.panel select,
+.panel button {
+  background: var(--portfolio-background);
+  color: inherit;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.7rem;
+}
+.panel textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+.panel button:disabled {
+  opacity: 0.6;
+}
+.panel p,
+.actions {
+  margin-top: 0.8rem;
+}
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.panel a {
+  display: block;
+  text-decoration: underline;
+  margin-block: 0.35rem;
+}

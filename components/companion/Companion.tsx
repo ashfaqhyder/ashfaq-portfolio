@@ -1,0 +1,316 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Robot, { type Face } from "./Robot";
+import css from "./companion.module.css";
+
+type Field = HTMLInputElement | HTMLTextAreaElement;
+type Reply = { answer: string; sources: { title: string; url: string }[] };
+type Mode = "public" | "draft" | "research";
+const greetings = [
+  [
+    "Still up? Curious about Hyder’s work?",
+    "A quiet night for a project tour?",
+    "Midnight reading? Pick a project.",
+  ],
+  [
+    "Morning! What brings you to Hyder’s portfolio?",
+    "Early ideas? Ask about Hyder’s work.",
+    "Good morning. Which project caught your eye?",
+  ],
+  [
+    "Afternoon! Where shall we start?",
+    "An afternoon detour into Hyder’s work?",
+    "Good afternoon. Curious how Valorynn works?",
+  ],
+  [
+    "Evening! What has Hyder been building?",
+    "An evening browse? Pick a project.",
+    "Good evening. AI, design, or cybersecurity?",
+  ],
+];
+function night(hour: number) {
+  return hour >= 23 || hour < 5;
+}
+function greeting(hour: number, admin: boolean) {
+  const lines = greetings[night(hour) ? 0 : hour < 12 ? 1 : hour < 17 ? 2 : 3];
+  const time = night(hour)
+    ? "Still up?"
+    : hour < 12
+      ? "Good morning!"
+      : hour < 17
+        ? "Good afternoon!"
+        : "Good evening!";
+  const options = admin
+    ? [
+        "What are we editing?",
+        "A new description or a research question?",
+        "Which detail needs a second look?",
+      ].map((prompt) => time + " " + prompt)
+    : lines;
+  const key = "hyder-greeting-" + (admin ? "cms" : "public");
+  let previous = "";
+  try {
+    previous = localStorage.getItem(key) || "";
+  } catch {}
+  const candidates = options.filter((x) => x !== previous);
+  const line = candidates[Math.floor(Math.random() * candidates.length)];
+  try {
+    localStorage.setItem(key, line);
+  } catch {}
+  return line;
+}
+function editable(el: Element | null): el is Field {
+  return (
+    (el instanceof HTMLTextAreaElement ||
+      (el instanceof HTMLInputElement && el.type === "text")) &&
+    !el.disabled &&
+    !el.readOnly &&
+    !el.closest("dialog")
+  );
+}
+export default function Companion({ admin = false }: { admin?: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const field = useRef<Field | null>(null);
+  const [target, setTarget] = useState<Field | null>(null);
+  const [mode, setMode] = useState<Mode>(admin ? "draft" : "public");
+  const [question, setQuestion] = useState("");
+  const [reply, setReply] = useState<Reply | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [bubble, setBubble] = useState("");
+  const [face, setFace] = useState<Face>("curious");
+  const [inserted, setInserted] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const seenKey = "hyder-visit-" + (admin ? "cms" : "public");
+    const firstFrame = requestAnimationFrame(() => {
+      let seen = false;
+      try {
+        seen = !!sessionStorage.getItem(seenKey);
+        sessionStorage.setItem(seenKey, "1");
+      } catch {}
+      if (!seen) setBubble(greeting(new Date().getHours(), admin));
+    });
+    const timeout = setTimeout(() => setBubble(""), 9000);
+    let timer: ReturnType<typeof setTimeout>;
+    const update = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const hour = new Date().getHours();
+      const still =
+        matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.dataset[
+          admin ? "adminAnimations" : "animations"
+        ] === "disabled";
+      const faces: Face[] = ["wink", "happy", "curious", "thinking"];
+      setFace(
+        night(hour)
+          ? "sleepy"
+          : still
+            ? "curious"
+            : faces[Math.floor(Math.random() * faces.length)],
+      );
+      timer = setTimeout(update, still ? 60000 : 5000 + Math.random() * 10000);
+    };
+    timer = setTimeout(update, 0);
+    document.addEventListener("visibilitychange", update);
+    const remember = (e: FocusEvent) => {
+      if (e.target instanceof Element && editable(e.target))
+        field.current = e.target;
+    };
+    if (admin) document.addEventListener("focusin", remember);
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      clearTimeout(timeout);
+      clearTimeout(timer);
+      controller.current?.abort();
+      document.removeEventListener("focusin", remember);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [admin]);
+  function open() {
+    setBubble("");
+    setInserted(false);
+    setTarget(field.current?.isConnected ? field.current : null);
+    dialog.current?.showModal();
+  }
+  async function ask(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !question.trim()) return;
+    setBusy(true);
+    setReply(null);
+    setError("");
+    setInserted(false);
+    const ac = new AbortController();
+    controller.current = ac;
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (admin) {
+        const { auth } = await import("@/lib/firebase/auth");
+        if (!auth.currentUser) throw Error("Sign in to the CMS first.");
+        headers.Authorization =
+          "Bearer " + (await auth.currentUser.getIdToken());
+      }
+      const r = await fetch("/api/companion", {
+        method: "POST",
+        headers,
+        signal: ac.signal,
+        body: JSON.stringify({ mode, question }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw Error(data.error || "Please try again.");
+      setReply(data);
+    } catch (e) {
+      if (!ac.signal.aborted)
+        setError(e instanceof Error ? e.message : "Please try again.");
+    } finally {
+      if (!ac.signal.aborted) setBusy(false);
+    }
+  }
+  function useDraft() {
+    if (!target?.isConnected || !editable(target) || !reply) return;
+    const start = target.selectionStart ?? target.value.length;
+    const end = target.selectionEnd ?? start;
+    const value =
+      target.value.slice(0, start) + reply.answer + target.value.slice(end);
+    const proto =
+      target instanceof HTMLInputElement
+        ? HTMLInputElement.prototype
+        : HTMLTextAreaElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(target, value);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    setInserted(true);
+    dialog.current?.close();
+    target.focus();
+    target.setSelectionRange(
+      start + reply.answer.length,
+      start + reply.answer.length,
+    );
+  }
+  const title = admin ? "CMS companion" : "Ask about Hyder’s work";
+  return (
+    <div className={css.dock}>
+      {bubble && (
+        <button className={css.bubble} onClick={open}>
+          {bubble}
+        </button>
+      )}
+      <button
+        ref={launcher}
+        className={css.avatar}
+        aria-label={title}
+        title={title}
+        aria-haspopup="dialog"
+        onClick={open}
+      >
+        <Robot face={busy ? "thinking" : face} />
+      </button>
+      <dialog
+        ref={dialog}
+        className={css.panel}
+        aria-label={title}
+        onClose={() => launcher.current?.focus()}
+      >
+        <header>
+          <strong>{title}</strong>
+          <button
+            type="button"
+            aria-label="Close companion"
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+        </header>
+        <form onSubmit={ask}>
+          {admin && (
+            <label>
+              Task
+              <select
+                disabled={busy}
+                value={mode}
+                onChange={(e) => {
+                  setMode(e.target.value as Mode);
+                  setReply(null);
+                  setError("");
+                }}
+              >
+                <option value="draft">Draft content</option>
+                <option value="research">Research with sources</option>
+              </select>
+            </label>
+          )}
+          <label>
+            {admin ? "Your brief" : "Your question"}
+            <textarea
+              required
+              maxLength={2000}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder={
+                mode === "research"
+                  ? "What would you like to look up?"
+                  : admin
+                    ? "Give the facts you want in the description…"
+                    : "What went into Valorynn?"
+              }
+            />
+          </label>
+          {admin && mode === "draft" && target?.isConnected && target.value && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setQuestion(target.value.slice(0, 2000))}
+            >
+              Use focused field as brief
+            </button>
+          )}
+          <button disabled={busy || !question.trim()}>
+            {busy
+              ? "Working…"
+              : mode === "research"
+                ? "Research"
+                : admin
+                  ? "Create draft"
+                  : "Ask"}
+          </button>
+        </form>
+        <div aria-live="polite">
+          {error && <p>{error}</p>}
+          {reply && (
+            <>
+              <p className={css.answer}>{reply.answer}</p>
+              {reply.sources.map((s) => (
+                <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+                  {s.title} ↗
+                </a>
+              ))}
+              {admin && mode === "draft" && (
+                <div className={css.actions}>
+                  <button
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(reply.answer)
+                        .catch(() =>
+                          setError("Select and copy the draft text."),
+                        )
+                    }
+                  >
+                    Copy draft
+                  </button>
+                  {target?.isConnected && (
+                    <button disabled={inserted} onClick={useDraft}>
+                      Insert at cursor
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </dialog>
+    </div>
+  );
+}

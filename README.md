@@ -121,3 +121,11 @@ Have an interesting idea or want to collaborate on a project? Feel free to reach
 <sub>Designed around curiosity, built with intention.</sub>
 
 </div>
+
+## Hyder’s companion
+
+The public avatar follows the Appearance text colour and answers from published CMS entries and public résumé excerpts. Without a model key it shows matching portfolio excerpts. The Contact section serves the separately prepared public PDF.
+
+Set the server environment variable `OPENAI_API_KEY` and redeploy to enable generated answers, CMS drafting and cited web research. `COMPANION_MODEL` optionally overrides `gpt-4.1-mini`; choose a Responses API model with web search support. Public model usage is capped at 100 answers per UTC day using Firestore. The authenticated CMS tools require the existing Firebase admin claim.
+
+To fill a field, focus a text field or description before opening the avatar. Supply a brief, review the draft and select **Insert at cursor**. Save using the editor’s existing controls. Research sends the brief to the configured provider and shows linked sources.

@@ -7,6 +7,7 @@ import {
 
 import PortfolioDitherBackground from "@/components/PortfolioDitherBackground";
 
+import Companion from "@/components/companion/Companion";
 import { usePathname } from "next/navigation";
 
 import {
@@ -285,6 +286,7 @@ export default function AppearanceProvider({
     >
       {!isAdmin && <PortfolioDitherBackground />}
       <div className="relative z-10">{children}</div>
+      {!isAdmin && <Companion />}
     </div>
   );
 }

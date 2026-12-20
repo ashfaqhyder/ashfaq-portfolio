@@ -1,5 +1,7 @@
 "use client";
 
+import Companion from "@/components/companion/Companion";
+
 import {
   useEffect,
   useRef,
@@ -1170,6 +1172,7 @@ export default function AdminLayout({
         </button>
 
         {children}
+        <Companion admin />
       </div>
       </div>
     </div>

@@ -93,3 +93,12 @@
   text-decoration: underline;
   margin-block: 0.35rem;
 }
+.panel header svg {
+  width: 3rem;
+  height: auto;
+  flex-shrink: 0;
+}
+.panel textarea {
+  font-size: 1rem;
+  caret-color: currentColor;
+}

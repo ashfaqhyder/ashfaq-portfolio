@@ -6,6 +6,7 @@ import css from "./companion.module.css";
 type Field = HTMLInputElement | HTMLTextAreaElement;
 type Reply = { answer: string; sources: { title: string; url: string }[] };
 type Mode = "public" | "draft" | "research";
+const introduction = "I’m HASH, Hyder’s assistant.";
 const greetings = [
   [
     "Still up? Curious about Hyder’s work?",
@@ -70,6 +71,7 @@ function editable(el: Element | null): el is Field {
 }
 export default function Companion({ admin = false }: { admin?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const field = useRef<Field | null>(null);
   const [target, setTarget] = useState<Field | null>(null);
@@ -83,16 +85,16 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const [inserted, setInserted] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
-    const seenKey = "hyder-visit-" + (admin ? "cms" : "public");
+    const seenKey = "hash-introduced-" + (admin ? "cms" : "public");
     const firstFrame = requestAnimationFrame(() => {
       let seen = false;
       try {
         seen = !!sessionStorage.getItem(seenKey);
-        sessionStorage.setItem(seenKey, "1");
       } catch {}
-      if (!seen) setBubble(greeting(new Date().getHours(), admin));
+      if (!seen)
+        setBubble(introduction + " " + greeting(new Date().getHours(), admin));
     });
-    const timeout = setTimeout(() => setBubble(""), 9000);
+
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
       clearTimeout(timer);
@@ -104,14 +106,16 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
           admin ? "adminAnimations" : "animations"
         ] === "disabled";
       const faces: Face[] = ["wink", "happy", "curious", "thinking"];
-      setFace(
-        night(hour)
-          ? "sleepy"
-          : still
-            ? "curious"
-            : faces[Math.floor(Math.random() * faces.length)],
+      setFace((previous) => {
+        if (night(hour)) return "sleepy";
+        if (still) return "curious";
+        const choices = faces.filter((candidate) => candidate !== previous);
+        return choices[Math.floor(Math.random() * choices.length)];
+      });
+      timer = setTimeout(
+        update,
+        still || night(hour) ? 60000 : 2200 + Math.random() * 2500,
       );
-      timer = setTimeout(update, still ? 60000 : 5000 + Math.random() * 10000);
     };
     timer = setTimeout(update, 0);
     document.addEventListener("visibilitychange", update);
@@ -122,7 +126,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
     if (admin) document.addEventListener("focusin", remember);
     return () => {
       cancelAnimationFrame(firstFrame);
-      clearTimeout(timeout);
+
       clearTimeout(timer);
       controller.current?.abort();
       document.removeEventListener("focusin", remember);
@@ -130,10 +134,17 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
     };
   }, [admin]);
   function open() {
+    try {
+      sessionStorage.setItem(
+        "hash-introduced-" + (admin ? "cms" : "public"),
+        "1",
+      );
+    } catch {}
     setBubble("");
     setInserted(false);
     setTarget(field.current?.isConnected ? field.current : null);
     dialog.current?.showModal();
+    input.current?.focus({ preventScroll: true });
   }
   async function ask(e: React.FormEvent) {
     e.preventDefault();
@@ -190,7 +201,8 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
       start + reply.answer.length,
     );
   }
-  const title = admin ? "CMS companion" : "Ask about Hyder’s work";
+  const title = admin ? "HASH · CMS assistant" : "Ask HASH about Hyder’s work";
+  const expression = busy ? "thinking" : reply ? "happy" : face;
   return (
     <div className={css.dock}>
       {bubble && (
@@ -206,16 +218,18 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
         aria-haspopup="dialog"
         onClick={open}
       >
-        <Robot face={busy ? "thinking" : face} />
+        <Robot face={face} />
       </button>
       <dialog
         ref={dialog}
         className={css.panel}
         aria-label={title}
+        onKeyDown={(event) => event.stopPropagation()}
         onClose={() => launcher.current?.focus()}
       >
         <header>
-          <strong>{title}</strong>
+          <Robot face={expression} />
+          <strong>{introduction}</strong>
           <button
             type="button"
             aria-label="Close companion"
@@ -245,6 +259,17 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
           <label>
             {admin ? "Your brief" : "Your question"}
             <textarea
+              ref={input}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  event.currentTarget.form?.requestSubmit();
+                }
+              }}
               required
               maxLength={2000}
               value={question}
@@ -267,7 +292,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
               Use focused field as brief
             </button>
           )}
-          <button disabled={busy || !question.trim()}>
+          <button type="submit" disabled={busy || !question.trim()}>
             {busy
               ? "Working…"
               : mode === "research"

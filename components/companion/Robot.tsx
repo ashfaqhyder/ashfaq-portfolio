@@ -4,6 +4,7 @@ export default function Robot({ face }: { face: Face }) {
   const closed = face === "sleepy" || face === "happy";
   return (
     <svg
+      data-expression={face}
       viewBox="0 0 64 72"
       aria-hidden="true"
       fill="currentColor"
@@ -65,6 +66,23 @@ export default function Robot({ face }: { face: Face }) {
               />
             )}
           </>
+        )}
+        {face !== "sleepy" && (
+          <path
+            d={
+              face === "happy"
+                ? "M23 38q9 15 18 0Z"
+                : face === "wink"
+                  ? "M26 39q7 7 13-1"
+                  : face === "thinking"
+                    ? "m30 41 8-2"
+                    : "M28 39q4 4 8 0"
+            }
+            fill={face === "happy" ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
         )}
         {face === "sleepy" && <ellipse cx="32" cy="40" rx="2" ry="3" />}
       </g>

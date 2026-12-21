@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { topics } from "./profile";
 import Robot, { type Face } from "./Robot";
 import css from "./companion.module.css";
 
@@ -77,6 +78,16 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const [target, setTarget] = useState<Field | null>(null);
   const [mode, setMode] = useState<Mode>(admin ? "draft" : "public");
   const [question, setQuestion] = useState("");
+  const [choices, setChoices] = useState<string[]>([]);
+  function nextChoices() {
+    const pool = topics
+      .map((x) => x.question)
+      .filter((q) => !choices.includes(q));
+    const next: string[] = [];
+    while (next.length < 3 && pool.length)
+      next.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    setChoices(next);
+  }
   const [reply, setReply] = useState<Reply | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -143,12 +154,13 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
     setBubble("");
     setInserted(false);
     setTarget(field.current?.isConnected ? field.current : null);
+    if (!admin && !choices.length) nextChoices();
     dialog.current?.showModal();
     input.current?.focus({ preventScroll: true });
   }
-  async function ask(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy || !question.trim()) return;
+  async function ask(prompt: string) {
+    if (busy || !prompt.trim()) return;
+    setQuestion(prompt);
     setBusy(true);
     setReply(null);
     setError("");
@@ -169,7 +181,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
         method: "POST",
         headers,
         signal: ac.signal,
-        body: JSON.stringify({ mode, question }),
+        body: JSON.stringify({ mode, question: prompt }),
       });
       const data = await r.json();
       if (!r.ok) throw Error(data.error || "Please try again.");
@@ -222,118 +234,160 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
       </button>
       <dialog
         ref={dialog}
-        className={css.panel}
+        className={admin ? css.panel : css.cloud}
         aria-label={title}
         onKeyDown={(event) => event.stopPropagation()}
         onClose={() => launcher.current?.focus()}
       >
-        <header>
-          <Robot face={expression} />
-          <strong>{introduction}</strong>
-          <button
-            type="button"
-            aria-label="Close companion"
-            onClick={() => dialog.current?.close()}
-          >
-            ×
-          </button>
-        </header>
-        <form onSubmit={ask}>
-          {admin && (
-            <label>
-              Task
-              <select
+        <div className={admin ? undefined : css.cloudBody}>
+          <header>
+            <Robot face={expression} />
+            <strong>{introduction}</strong>
+            <button
+              type="button"
+              aria-label="Close companion"
+              onClick={() => dialog.current?.close()}
+            >
+              ×
+            </button>
+          </header>
+          {admin ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void ask(question);
+              }}
+            >
+              {admin && (
+                <label>
+                  Task
+                  <select
+                    disabled={busy}
+                    value={mode}
+                    onChange={(e) => {
+                      setMode(e.target.value as Mode);
+                      setReply(null);
+                      setError("");
+                    }}
+                  >
+                    <option value="draft">Draft content</option>
+                    <option value="research">Research with sources</option>
+                  </select>
+                </label>
+              )}
+              <label>
+                {admin ? "Your brief" : "Your question"}
+                <textarea
+                  ref={input}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  required
+                  maxLength={2000}
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder={
+                    mode === "research"
+                      ? "What would you like to look up?"
+                      : admin
+                        ? "Give the facts you want in the description…"
+                        : "What went into Valorynn?"
+                  }
+                />
+              </label>
+              {admin &&
+                mode === "draft" &&
+                target?.isConnected &&
+                target.value && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setQuestion(target.value.slice(0, 2000))}
+                  >
+                    Use focused field as brief
+                  </button>
+                )}
+              <button type="submit" disabled={busy || !question.trim()}>
+                {busy
+                  ? "Working…"
+                  : mode === "research"
+                    ? "Research"
+                    : admin
+                      ? "Create draft"
+                      : "Ask"}
+              </button>
+            </form>
+          ) : (
+            <>
+              <div className={css.questions} aria-label="Suggested questions">
+                {choices.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={question === q}
+                    onClick={() => void ask(q)}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={css.more}
                 disabled={busy}
-                value={mode}
-                onChange={(e) => {
-                  setMode(e.target.value as Mode);
+                onClick={() => {
+                  nextChoices();
+                  setQuestion("");
                   setReply(null);
                   setError("");
                 }}
               >
-                <option value="draft">Draft content</option>
-                <option value="research">Research with sources</option>
-              </select>
-            </label>
-          )}
-          <label>
-            {admin ? "Your brief" : "Your question"}
-            <textarea
-              ref={input}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              required
-              maxLength={2000}
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder={
-                mode === "research"
-                  ? "What would you like to look up?"
-                  : admin
-                    ? "Give the facts you want in the description…"
-                    : "What went into Valorynn?"
-              }
-            />
-          </label>
-          {admin && mode === "draft" && target?.isConnected && target.value && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setQuestion(target.value.slice(0, 2000))}
-            >
-              Use focused field as brief
-            </button>
-          )}
-          <button type="submit" disabled={busy || !question.trim()}>
-            {busy
-              ? "Working…"
-              : mode === "research"
-                ? "Research"
-                : admin
-                  ? "Create draft"
-                  : "Ask"}
-          </button>
-        </form>
-        <div aria-live="polite">
-          {error && <p>{error}</p>}
-          {reply && (
-            <>
-              <p className={css.answer}>{reply.answer}</p>
-              {reply.sources.map((s) => (
-                <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
-                  {s.title} ↗
-                </a>
-              ))}
-              {admin && mode === "draft" && (
-                <div className={css.actions}>
-                  <button
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(reply.answer)
-                        .catch(() =>
-                          setError("Select and copy the draft text."),
-                        )
-                    }
-                  >
-                    Copy draft
-                  </button>
-                  {target?.isConnected && (
-                    <button disabled={inserted} onClick={useDraft}>
-                      Insert at cursor
-                    </button>
-                  )}
-                </div>
-              )}
+                Other questions
+              </button>
             </>
           )}
+          <div aria-live="polite">
+            {busy && !admin && <p>HASH is thinking…</p>}
+            {error && <p>{error}</p>}
+            {reply && (
+              <>
+                <p className={css.answer}>{reply.answer}</p>
+                {reply.sources.map((s) => (
+                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+                    {s.title} ↗
+                  </a>
+                ))}
+                {admin && mode === "draft" && (
+                  <div className={css.actions}>
+                    <button
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(reply.answer)
+                          .catch(() =>
+                            setError("Select and copy the draft text."),
+                          )
+                      }
+                    >
+                      Copy draft
+                    </button>
+                    {target?.isConnected && (
+                      <button disabled={inserted} onClick={useDraft}>
+                        Insert at cursor
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </dialog>
     </div>

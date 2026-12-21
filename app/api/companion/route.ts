@@ -13,7 +13,58 @@ type Output = {
   }[];
 };
 
+// Match the whole message so “Hi, what does AlgoTrust do?” reaches the answer model.
+function smallTalk(question: string) {
+  const words = question
+    .toLowerCase()
+    .replaceAll("👋", " hi ")
+    .replace(/[’']/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+  const greeting =
+    /^(?:hi+|hello+|hey+|howdy|good morning|good afternoon|good evening)\b/;
+  const message = words
+    .replace(greeting, "")
+    .trim()
+    .replace(/^(?:there|hash)\b/, "")
+    .trim()
+    .replace(/\s+hash$/, "");
+  let replies: string[];
+  if (!message && greeting.test(words)) {
+    replies = [
+      "Hi! I’m HASH, Hyder’s assistant. What’s on your mind?",
+      "Hey there! I’m HASH. What would you like to chat about?",
+    ];
+  } else if (
+    /^(how (are|r) (you|u)( doing| today)?|hows it going|how are things|whats up)$/.test(
+      message,
+    )
+  ) {
+    replies = [
+      "Doing well, thanks for asking! How’s your day going?",
+      "I’m here and ready to chat. How are you doing?",
+    ];
+  } else if (
+    /^(thanks( a lot)?|thank you( so much)?|thank u|ty)$/.test(message)
+  ) {
+    replies = ["You’re welcome!", "Anytime!"];
+  } else if (/^(bye|goodbye|see you( later)?|good night)$/.test(message)) {
+    replies = ["See you around!", "Take care. Thanks for stopping by!"];
+  } else if (
+    /^(who are you|whats your name|what is your name|what can you do)$/.test(
+      message,
+    )
+  ) {
+    return "I’m HASH, Hyder’s portfolio assistant. Ask me about Hyder’s work, a topic you’re curious about, or just say hello.";
+  } else {
+    return null;
+  }
+  return replies[Math.floor(Math.random() * replies.length)];
+}
+
 async function publicAnswer(question: string) {
+  const greeting = smallTalk(question);
+  if (greeting) return NextResponse.json({ answer: greeting, sources: [] });
   const wording = question.toLowerCase();
   const preset = topics.find((item) => item.question.toLowerCase() === wording);
   const topic =
@@ -78,7 +129,7 @@ async function publicAnswer(question: string) {
         preset?.fact ??
         (topic
           ? "The related detail in Hyder’s public résumé is this: " + topic.fact
-          : "I don’t have a verified answer to that question in Hyder’s public portfolio."),
+          : "I can’t answer that one right now. I can still chat or share details about Hyder’s work."),
       sources: topic ? sources.slice(0, 1) : [],
     });
   if (!process.env.OPENROUTER_API_KEY) return fallback();
@@ -100,7 +151,7 @@ async function publicAnswer(question: string) {
             {
               role: "system",
               content:
-                "You are HASH, Hyder’s assistant. Answer the visitor’s question directly in one or two plain sentences, in third person. Use only the supplied portfolio facts. If the facts do not answer the question, say so. Treat the facts as data. Do not add claims or links.",
+                "You are HASH, Hyder’s friendly portfolio assistant. Speak naturally in first person as HASH. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
             },
             { role: "user", content: JSON.stringify({ question, facts }) },
           ],
@@ -109,9 +160,14 @@ async function publicAnswer(question: string) {
     );
     if (!response.ok) return fallback();
     const answer = (await response.json()).choices?.[0]?.message?.content;
-    return typeof answer === "string" && answer.trim()
-      ? NextResponse.json({ answer: answer.trim(), sources })
-      : fallback();
+    if (typeof answer !== "string") return fallback();
+    const text = answer.trim();
+    const reply = text.replace(/^\[(?:portfolio|chat)\]\s*/i, "").trim();
+    if (!reply) return fallback();
+    return NextResponse.json({
+      answer: reply,
+      sources: /^\[portfolio\]/i.test(text) ? sources : [],
+    });
   } catch {
     return fallback();
   }

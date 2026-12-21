@@ -372,7 +372,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
                     onChange={(event) => setVisitorInput(event.target.value)}
                     maxLength={2000}
                     required
-                    placeholder="Ask about Hyder’s work…"
+                    placeholder="Say hi or ask a question…"
                   />
                   <button type="submit" disabled={busy || !visitorInput.trim()}>
                     Ask

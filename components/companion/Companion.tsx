@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { topics } from "./profile";
 import Robot, { type Face } from "./Robot";
 import css from "./companion.module.css";
 
@@ -11,22 +10,22 @@ const introduction = "I’m HASH, Hyder’s assistant.";
 const greetings = [
   [
     "Still up? Curious about Hyder’s work?",
-    "A quiet night for a project tour?",
-    "Midnight reading? Pick a project.",
+    "Still awake too? Pull up a pixel.",
+    "It’s quiet out here. What’s on your mind?",
   ],
   [
     "Morning! What brings you to Hyder’s portfolio?",
     "Early ideas? Ask about Hyder’s work.",
-    "Good morning. Which project caught your eye?",
+    "Morning! How’s your day starting?",
   ],
   [
     "Afternoon! Where shall we start?",
     "An afternoon detour into Hyder’s work?",
-    "Good afternoon. Curious how Valorynn works?",
+    "Afternoon! I was hoping someone would say hi.",
   ],
   [
     "Evening! What has Hyder been building?",
-    "An evening browse? Pick a project.",
+    "Evening! Come keep me company?",
     "Good evening. AI, design, or cybersecurity?",
   ],
 ];
@@ -79,16 +78,14 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const [mode, setMode] = useState<Mode>(admin ? "draft" : "public");
   const [visitorInput, setVisitorInput] = useState("");
   const [question, setQuestion] = useState("");
-  const [choices, setChoices] = useState<string[]>([]);
-  function nextChoices() {
-    const pool = topics
-      .map((x) => x.question)
-      .filter((q) => !choices.includes(q));
-    const next: string[] = [];
-    while (next.length < 3 && pool.length)
-      next.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-    setChoices(next);
-  }
+  const [messages, setMessages] = useState<
+    { speaker: "HASH" | "You"; text: string; sources?: Reply["sources"] }[]
+  >([]);
+  const log = useRef<HTMLDivElement>(null);
+  const [welcome, setWelcome] = useState("");
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messages]);
   const [reply, setReply] = useState<Reply | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -155,13 +152,23 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
     setBubble("");
     setInserted(false);
     setTarget(field.current?.isConnected ? field.current : null);
-    if (!admin && !choices.length) nextChoices();
+    if (!admin && !welcome)
+      setWelcome(
+        bubble || introduction + " " + greeting(new Date().getHours(), false),
+      );
     dialog.current?.showModal();
     input.current?.focus({ preventScroll: true });
   }
   async function ask(prompt: string) {
     if (busy || !prompt.trim()) return;
-    setQuestion(prompt);
+    if (admin) setQuestion(prompt);
+    else {
+      setVisitorInput("");
+      setMessages((previous) => [
+        ...previous,
+        { speaker: "You", text: prompt },
+      ]);
+    }
     setBusy(true);
     setReply(null);
     setError("");
@@ -182,11 +189,25 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
         method: "POST",
         headers,
         signal: ac.signal,
-        body: JSON.stringify({ mode, question: prompt }),
+        body: JSON.stringify({
+          mode,
+          question: prompt,
+          ...(!admin && {
+            history: messages
+              .slice(-6)
+              .map(({ speaker, text }) => ({ speaker, text })),
+          }),
+        }),
       });
       const data = await r.json();
       if (!r.ok) throw Error(data.error || "Please try again.");
       setReply(data);
+      if (!admin && !night(new Date().getHours())) setFace("happy");
+      if (!admin)
+        setMessages((previous) => [
+          ...previous,
+          { speaker: "HASH", text: data.answer, sources: data.sources },
+        ]);
     } catch (e) {
       if (!ac.signal.aborted)
         setError(e instanceof Error ? e.message : "Please try again.");
@@ -215,7 +236,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
     );
   }
   const title = admin ? "HASH · CMS assistant" : "Ask HASH about Hyder’s work";
-  const expression = busy ? "thinking" : reply ? "happy" : face;
+  const expression = busy ? "thinking" : admin && reply ? "happy" : face;
   return (
     <div className={css.dock} data-hash-dock="">
       {bubble && (
@@ -243,7 +264,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
         <div className={admin ? undefined : css.cloudBody}>
           <header>
             <Robot face={expression} />
-            <strong>{introduction}</strong>
+            <strong>{admin ? introduction : "HASH"}</strong>
             <button
               type="button"
               aria-label="Close companion"
@@ -327,32 +348,36 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
             </form>
           ) : (
             <>
-              <div className={css.questions} aria-label="Suggested questions">
-                {choices.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    disabled={busy}
-                    aria-pressed={question === q}
-                    onClick={() => void ask(q)}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className={css.more}
-                disabled={busy}
-                onClick={() => {
-                  nextChoices();
-                  setQuestion("");
-                  setReply(null);
-                  setError("");
-                }}
+              <div
+                className={css.thread}
+                role="log"
+                aria-label="Conversation with HASH"
+                ref={log}
               >
-                Other questions
-              </button>
+                <div className={css.hashLine}>{welcome}</div>
+                {messages.map((message, index) => (
+                  <div
+                    key={index}
+                    aria-label={message.speaker}
+                    className={
+                      message.speaker === "You" ? css.visitorLine : css.hashLine
+                    }
+                  >
+                    {message.text}
+                    {message.sources?.map((source) => (
+                      <a
+                        key={source.url}
+                        href={source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {source.title} ↗
+                      </a>
+                    ))}
+                  </div>
+                ))}
+                {busy && <span>HASH is thinking…</span>}
+              </div>
               <form
                 className={css.visitorForm}
                 onSubmit={(event) => {
@@ -360,31 +385,27 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
                   void ask(visitorInput.trim());
                 }}
               >
-                <label htmlFor="hash-visitor-question">
-                  Ask your own question
-                </label>
                 <div>
                   <input
-                    id="hash-visitor-question"
+                    aria-label="Message HASH"
                     type="text"
                     enterKeyHint="send"
                     value={visitorInput}
                     onChange={(event) => setVisitorInput(event.target.value)}
                     maxLength={2000}
                     required
-                    placeholder="Say hi or ask a question…"
+                    placeholder="Message HASH…"
                   />
                   <button type="submit" disabled={busy || !visitorInput.trim()}>
-                    Ask
+                    Send
                   </button>
                 </div>
               </form>
             </>
           )}
           <div aria-live="polite">
-            {busy && !admin && <p>HASH is thinking…</p>}
             {error && <p>{error}</p>}
-            {reply && (
+            {admin && reply && (
               <>
                 <p className={css.answer}>{reply.answer}</p>
                 {reply.sources.map((s) => (

@@ -150,23 +150,7 @@
   padding: 0.5rem;
   font-size: 1.25rem;
 }
-.questions {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0.6rem 0;
-}
-.questions button {
-  border: 1px solid var(--portfolio-border);
-  border-radius: 1rem;
-  text-align: start;
-  padding: 0.55rem 0.8rem;
-  color: inherit;
-}
-.questions button[aria-pressed="true"] {
-  border-color: currentColor;
-}
-.cloud a,
-.more {
+.cloud a {
   text-decoration: underline;
   font-size: 0.85rem;
 }
@@ -217,4 +201,31 @@
 }
 .visitorForm button:disabled {
   opacity: 0.55;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: min(43dvh, 20rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.15rem;
+}
+.hashLine,
+.visitorLine {
+  max-width: 90%;
+  padding: 0.5rem 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hashLine {
+  align-self: flex-start;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: 0.2rem 1rem 1rem;
+}
+.visitorLine {
+  align-self: flex-end;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 1rem 1rem 0.2rem 1rem;
 }

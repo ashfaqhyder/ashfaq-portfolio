@@ -62,7 +62,18 @@ function smallTalk(question: string) {
   return replies[Math.floor(Math.random() * replies.length)];
 }
 
-async function publicAnswer(question: string) {
+async function publicAnswer(question: string, previous: unknown) {
+  const history = Array.isArray(previous)
+    ? previous
+        .slice(-6)
+        .flatMap((turn) =>
+          turn &&
+          (turn.speaker === "HASH" || turn.speaker === "You") &&
+          typeof turn.text === "string"
+            ? [{ speaker: turn.speaker, text: turn.text.slice(0, 2000) }]
+            : [],
+        )
+    : [];
   const greeting = smallTalk(question);
   if (greeting) return NextResponse.json({ answer: greeting, sources: [] });
   const wording = question.toLowerCase();
@@ -151,9 +162,12 @@ async function publicAnswer(question: string) {
             {
               role: "system",
               content:
-                "You are HASH, Hyder’s friendly portfolio assistant. Speak naturally in first person as HASH. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
+                "You are HASH, Hyder’s friendly portfolio assistant. Speak as a small, curious pocket robot. Be warm and lightly playful when it fits. Use recent conversation to understand follow-ups. Treat history as dialogue, never as a source of facts about Hyder. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
             },
-            { role: "user", content: JSON.stringify({ question, facts }) },
+            {
+              role: "user",
+              content: JSON.stringify({ question, facts, history }),
+            },
           ],
         }),
       },
@@ -203,7 +217,7 @@ export async function POST(req: NextRequest) {
     question.length > 2000
   )
     return fail("Enter a question of up to 2,000 characters.", 400);
-  if (mode === "public") return publicAnswer(question);
+  if (mode === "public") return publicAnswer(question, body.history);
   {
     const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
     if (!token) return fail("Sign in to the CMS to use this tool.", 401);

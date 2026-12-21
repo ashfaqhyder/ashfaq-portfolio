@@ -1,3 +1,4 @@
+import { localClock, newsIntent, headlines, searchCurrent } from "./current";
 import { NextRequest, NextResponse } from "next/server";
 import { topics, resumeUrl } from "@/components/companion/profile";
 
@@ -62,7 +63,13 @@ function smallTalk(question: string) {
   return replies[Math.floor(Math.random() * replies.length)];
 }
 
-async function publicAnswer(question: string, previous: unknown) {
+async function publicAnswer(
+  question: string,
+  previous: unknown,
+  zone: unknown,
+) {
+  const clock = localClock(question, zone);
+  if (clock) return NextResponse.json(clock);
   const history = Array.isArray(previous)
     ? previous
         .slice(-6)
@@ -76,6 +83,21 @@ async function publicAnswer(question: string, previous: unknown) {
     : [];
   const greeting = smallTalk(question);
   if (greeting) return NextResponse.json({ answer: greeting, sources: [] });
+  const intent = newsIntent(question);
+  if (intent === "headlines") return NextResponse.json(await headlines());
+  if (intent === "search") {
+    try {
+      if (process.env.TAVILY_API_KEY && (await reservePublicAnswer()))
+        return NextResponse.json(await searchCurrent(question));
+    } catch {
+      /* Public chat remains available if live search is offline. */
+    }
+    return NextResponse.json({
+      answer:
+        "I can’t verify that update right now. You can ask me for recent world headlines.",
+      sources: [],
+    });
+  }
   const wording = question.toLowerCase();
   const preset = topics.find((item) => item.question.toLowerCase() === wording);
   const topic =
@@ -162,7 +184,7 @@ async function publicAnswer(question: string, previous: unknown) {
             {
               role: "system",
               content:
-                "You are HASH, Hyder’s friendly portfolio assistant. Speak as a small, curious pocket robot. Be warm and lightly playful when it fits. Use recent conversation to understand follow-ups. Treat history as dialogue, never as a source of facts about Hyder. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
+                "You are HASH, Hyder’s friendly portfolio assistant. Speak as a small, curious pocket robot. Be warm and lightly playful when it fits. Use recent conversation to understand follow-ups. Treat history as dialogue, never as a source of facts about Hyder. If a question requires live information that was not supplied, say you cannot verify it. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
             },
             {
               role: "user",
@@ -217,7 +239,8 @@ export async function POST(req: NextRequest) {
     question.length > 2000
   )
     return fail("Enter a question of up to 2,000 characters.", 400);
-  if (mode === "public") return publicAnswer(question, body.history);
+  if (mode === "public")
+    return publicAnswer(question, body.history, body.timeZone);
   {
     const token = req.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
     if (!token) return fail("Sign in to the CMS to use this tool.", 401);

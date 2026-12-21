@@ -193,6 +193,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
           mode,
           question: prompt,
           ...(!admin && {
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
             history: messages
               .slice(-6)
               .map(({ speaker, text }) => ({ speaker, text })),

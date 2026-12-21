@@ -216,7 +216,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const title = admin ? "HASH · CMS assistant" : "Ask HASH about Hyder’s work";
   const expression = busy ? "thinking" : reply ? "happy" : face;
   return (
-    <div className={css.dock}>
+    <div className={css.dock} data-hash-dock="">
       {bubble && (
         <button className={css.bubble} onClick={open}>
           {bubble}

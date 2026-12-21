@@ -367,15 +367,15 @@ function CursorActivator() {
  */
 
 const cursorStyles = `
-  html.portfolio-custom-cursor,
-  html.portfolio-custom-cursor body,
-  html.portfolio-custom-cursor *,
-  html.portfolio-custom-cursor a,
-  html.portfolio-custom-cursor button,
-  html.portfolio-custom-cursor input,
-  html.portfolio-custom-cursor textarea,
-  html.portfolio-custom-cursor select {
+  /* Native dialogs paint above every document stacking context. Hand the
+     pointer back to the browser over HASH, including its modal backdrop. */
+  html.portfolio-custom-cursor:not(:has([data-hash-dock]:hover, [data-hash-dock] dialog:modal)),
+  html.portfolio-custom-cursor:not(:has([data-hash-dock]:hover, [data-hash-dock] dialog:modal)) * {
     cursor: none !important;
+  }
+
+  html:has([data-hash-dock]:hover, [data-hash-dock] dialog:modal) .portfolio-liquid-cursor {
+    visibility: hidden;
   }
 
   .portfolio-liquid-cursor {

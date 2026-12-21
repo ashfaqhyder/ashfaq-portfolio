@@ -176,3 +176,15 @@
 .cloud p {
   margin-block: 0.8rem;
 }
+
+.dock button:enabled,
+.dock a[href],
+.dock select:enabled {
+  cursor: pointer;
+}
+.dock textarea {
+  cursor: text;
+}
+.dock dialog::backdrop {
+  cursor: default;
+}

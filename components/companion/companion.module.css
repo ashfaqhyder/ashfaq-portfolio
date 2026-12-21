@@ -188,3 +188,33 @@
 .dock dialog::backdrop {
   cursor: default;
 }
+
+.visitorForm {
+  margin-top: 0.8rem;
+}
+.visitorForm label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.875rem;
+}
+.visitorForm div {
+  display: flex;
+  gap: 0.4rem;
+}
+.visitorForm input,
+.visitorForm button {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 0.75rem;
+  background: var(--portfolio-background);
+  color: inherit;
+}
+.visitorForm input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  cursor: text;
+}
+.visitorForm button:disabled {
+  opacity: 0.55;
+}

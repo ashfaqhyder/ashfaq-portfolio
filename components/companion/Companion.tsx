@@ -77,6 +77,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const field = useRef<Field | null>(null);
   const [target, setTarget] = useState<Field | null>(null);
   const [mode, setMode] = useState<Mode>(admin ? "draft" : "public");
+  const [visitorInput, setVisitorInput] = useState("");
   const [question, setQuestion] = useState("");
   const [choices, setChoices] = useState<string[]>([]);
   function nextChoices() {
@@ -352,6 +353,32 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
               >
                 Other questions
               </button>
+              <form
+                className={css.visitorForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void ask(visitorInput.trim());
+                }}
+              >
+                <label htmlFor="hash-visitor-question">
+                  Ask your own question
+                </label>
+                <div>
+                  <input
+                    id="hash-visitor-question"
+                    type="text"
+                    enterKeyHint="send"
+                    value={visitorInput}
+                    onChange={(event) => setVisitorInput(event.target.value)}
+                    maxLength={2000}
+                    required
+                    placeholder="Ask about Hyder’s work…"
+                  />
+                  <button type="submit" disabled={busy || !visitorInput.trim()}>
+                    Ask
+                  </button>
+                </div>
+              </form>
             </>
           )}
           <div aria-live="polite">

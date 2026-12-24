@@ -1,5 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {
+  defaults,
+  loadHashSettings,
+  settingsChanged,
+  validSettings,
+} from "./settings";
 import Robot, { type Face } from "./Robot";
 import css from "./companion.module.css";
 
@@ -70,6 +76,27 @@ function editable(el: Element | null): el is Field {
   );
 }
 export default function Companion({ admin = false }: { admin?: boolean }) {
+  const [settings, setSettings] = useState(defaults);
+  useEffect(() => {
+    const ac = new AbortController();
+    loadHashSettings(ac.signal)
+      .then((value) => {
+        if (!ac.signal.aborted) setSettings(value);
+      })
+      .catch(() => {});
+    function apply(event: Event) {
+      const value = (event as CustomEvent).detail;
+      if (validSettings(value)) {
+        ac.abort();
+        setSettings(value);
+      }
+    }
+    window.addEventListener(settingsChanged, apply);
+    return () => {
+      ac.abort();
+      window.removeEventListener(settingsChanged, apply);
+    };
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -239,7 +266,11 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const title = admin ? "HASH · CMS assistant" : "Ask HASH about Hyder’s work";
   const expression = busy ? "thinking" : admin && reply ? "happy" : face;
   return (
-    <div className={css.dock} data-hash-dock="">
+    <div
+      className={css.dock}
+      data-hash-dock=""
+      data-movement={admin ? "still" : settings.movement}
+    >
       {bubble && (
         <button className={css.bubble} onClick={open}>
           {bubble}
@@ -253,7 +284,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
         aria-haspopup="dialog"
         onClick={open}
       >
-        <Robot face={face} />
+        <Robot avatar={settings.avatar} face={face} />
       </button>
       <dialog
         ref={dialog}
@@ -264,7 +295,7 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
       >
         <div className={admin ? undefined : css.cloudBody}>
           <header>
-            <Robot face={expression} />
+            <Robot avatar={settings.avatar} face={expression} />
             <strong>{admin ? introduction : "HASH"}</strong>
             <button
               type="button"

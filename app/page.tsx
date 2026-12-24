@@ -2,7 +2,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import {HomeContentRef} from "@/components/providers/AppearanceProvider";
+import { useContext, useEffect, useState } from "react";
 
 import Hero from "@/components/sections/Hero";
 import IntroductionAbout from "@/components/sections/IntroductionAbout";
@@ -27,6 +28,7 @@ const RETURN_KEY = "returning-from-projects";
 export default function Home() {
   // Keep the first render identical on the server and in the browser.
   // Read sessionStorage only after hydration to avoid a className mismatch.
+  const homeContentRef = useContext(HomeContentRef);
   const [hasPhotography, setHasPhotography] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [introStateResolved, setIntroStateResolved] = useState(false);
@@ -90,6 +92,7 @@ export default function Home() {
 
       {introComplete && (
         <div
+          ref={homeContentRef}
           className="relative z-10 opacity-100"
           style={{
             animation: "portfolioContentReveal 700ms ease both",

@@ -229,3 +229,78 @@
   border: 1px solid var(--portfolio-border);
   border-radius: 1rem 1rem 0.2rem 1rem;
 }
+
+/* Both paths use the moving element’s width so the greeting stays on screen. */
+.dock {
+  --travel-x: min(
+    0px,
+    calc(
+      100% - 100dvw + 2rem + env(safe-area-inset-left) +
+        env(safe-area-inset-right)
+    )
+  );
+  --travel-y: min(0px, calc(100% - 56dvh + 2rem + env(safe-area-inset-bottom)));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-animations="disabled"]) .dock[data-movement="stroll"],
+  html:not([data-admin-animations="disabled"])
+    .previewTraveler[data-movement="stroll"] {
+    animation: hashStroll 36s ease-in-out infinite;
+  }
+  html:not([data-animations="disabled"]) .dock[data-movement="explore"],
+  html:not([data-admin-animations="disabled"])
+    .previewTraveler[data-movement="explore"] {
+    animation: hashExplore 54s ease-in-out infinite;
+  }
+  .dock[data-movement]:is(:hover, :focus-within, :has(dialog[open])) {
+    animation-play-state: paused !important;
+  }
+  .previewTraveler[data-movement] {
+    animation-duration: 8s !important;
+  }
+}
+@keyframes hashStroll {
+  0%,
+  15%,
+  100% {
+    transform: translateX(0);
+  }
+  50%,
+  65% {
+    transform: translateX(var(--travel-x));
+  }
+}
+@keyframes hashExplore {
+  0%,
+  10%,
+  100% {
+    transform: translate(0, 0);
+  }
+  28%,
+  38% {
+    transform: translate(0, var(--travel-y));
+  }
+  57%,
+  67% {
+    transform: translate(var(--travel-x), var(--travel-y));
+  }
+  82%,
+  88% {
+    transform: translate(var(--travel-x), 0);
+  }
+}
+.previewStage {
+  container-type: size;
+  position: relative;
+  height: 10rem;
+  overflow: hidden;
+  border: 1px dashed var(--portfolio-border);
+  border-radius: 1rem;
+}
+.previewTraveler {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  --travel-x: calc(100% - 100cqw + 1rem);
+  --travel-y: calc(100% - 100cqh + 1rem);
+}

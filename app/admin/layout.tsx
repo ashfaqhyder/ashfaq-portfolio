@@ -28,6 +28,7 @@ import {
 } from "firebase/auth";
 
 import {
+  Bot,
   LayoutDashboard,
   Home,
   FolderKanban,
@@ -130,6 +131,7 @@ const navigation: NavItem[] = [
     href: "/admin/screen-culture",
     icon: Clapperboard,
   },
+  { label: "HASH", href: "/admin/hash", icon: Bot },
   {
     label: "Appearance",
     href: "/admin/appearance",

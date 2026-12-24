@@ -1,12 +1,14 @@
 .section {
   color: var(--portfolio-text);
-  max-width: 100rem;
   margin-inline: auto;
   background: transparent;
   scroll-margin-block: 2rem;
 }
 .panel {
-  padding: clamp(1rem, 3vw, 2.5rem) max(1rem, 5vw);
+  --side-padding: max(1rem, 5vw);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 3vw, 2.5rem) var(--side-padding);
 }
 .heading,
 .link,
@@ -24,7 +26,7 @@
   border-radius: 1rem;
   background: transparent;
   max-height: 61svh;
-  margin: 0;
+  margin-inline: calc(0.65rem - var(--side-padding));
 }
 .poster {
   position: absolute;
@@ -84,9 +86,10 @@
   cursor: pointer;
 }
 .guide {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.25rem;
+  align-self: flex-start;
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  margin-left: calc(max(1rem, env(safe-area-inset-left)) - var(--side-padding));
   text-align: left;
   pointer-events: none;
   font-size: 0.75rem;
@@ -213,6 +216,7 @@
     top: 0;
     box-sizing: border-box;
     min-height: 100svh;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
     padding-top: clamp(2.5rem, 7svh, 5rem);
   }
   :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .sectionTitle span {
@@ -256,5 +260,14 @@
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .panel {
+    padding-top: 1rem;
+  }
+  .stage {
+    max-height: min(61svh, calc(100svh - 10.5rem));
   }
 }

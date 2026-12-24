@@ -984,7 +984,7 @@ export function ReflectionCarousel({
         camera.aspect,
         Math.min(1.35, camera.aspect * 1.8),
       );
-      const halfFov = Math.max(tangent / (0.81 * framing), height / 1.72);
+      const halfFov = Math.max(tangent / (0.90 * framing), height / 1.90);
       camera.fov = (360 / Math.PI) * Math.atan(halfFov);
       camera.updateProjectionMatrix();
     };

@@ -112,174 +112,176 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
     setGalleryReady(true);
   }, []);
   return (
-    <div className={styles.composition}>
-      <div className={styles.gallery} inert={focused !== null}>
-        <div className={styles.stage} ref={stage}>
-          {(!galleryReady || unavailable || projects.length === 1) && (
+    <>
+      <div className={styles.composition}>
+        <div className={styles.gallery} inert={focused !== null}>
+          <div className={styles.stage} ref={stage}>
+            {(!galleryReady || unavailable || projects.length === 1) && (
+              <button
+                type="button"
+                className={styles.posterButton}
+                aria-label={"Show details for " + current.title}
+                onPointerDown={(event) => {
+                  swipeStart.current = event.clientX;
+                  didSwipe.current = false;
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerUp={(event) => {
+                  if (swipeStart.current === null) return;
+                  const distance = event.clientX - swipeStart.current;
+                  swipeStart.current = null;
+                  if (Math.abs(distance) > 35 && projects.length > 1) {
+                    didSwipe.current = true;
+                    step(distance < 0 ? 1 : -1);
+                  }
+                }}
+                onPointerCancel={() => { swipeStart.current = null; }}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                    event.preventDefault();
+                    step(event.key === "ArrowRight" ? 1 : -1);
+                  }
+                }}
+                onClick={(event) => {
+                  if (!didSwipe.current || event.detail === 0) activate(index);
+                }}
+              >
+                <img
+                  className={styles.poster}
+                  src={items[index].src}
+                  alt={current.title}
+                  onError={(event) => {
+                    if (event.currentTarget.getAttribute("src") !== placeholder)
+                      event.currentTarget.src = placeholder;
+                  }}
+                />
+              </button>
+            )}
+            {near && !unavailable && projects.length > 1 && (
+              <ReflectionCarousel
+                items={items}
+                initialSlide={startIndex}
+                onSelect={report}
+                onActivate={activate}
+                onUnavailable={fallback}
+                navigation={navigate}
+                theme="dark"
+                backgroundColor="transparent"
+                autoRotate={false}
+                wheelRotation={false}
+                lens={false}
+                playVideos={false}
+                ariaLabel="Featured projects"
+              />
+            )}
+          </div>
+          <div className={styles.caption}>
+            <div className={styles.heading}>
+              <h3>
+                <button
+                  type="button"
+                  ref={titleButton}
+                  aria-expanded={selected === index}
+                  onClick={() => activate(index)}
+                >
+                  {current.title}
+                </button>
+              </h3>
+              <div className={styles.tools}>
+                <Link
+                  className={styles.link}
+                  href="/projects"
+                  onNavigate={() =>
+                    window.history.replaceState(
+                      window.history.state,
+                      "",
+                      "#projects",
+                    )
+                  }
+                >
+                  All projects <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            </div>
+            <div aria-live="polite" aria-atomic="true" className="sr-only">
+              {current.title}, project {index + 1} of {projects.length}
+            </div>
+          </div>
+        </div>
+        {focused && (
+          <section
+            className={styles.focus}
+            aria-labelledby="focused-project-title"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                close();
+              }
+            }}
+          >
+            <div className={styles.details}>
+              {focused.category && (
+                <p className={styles.category}>{focused.category}</p>
+              )}
+              <h3 id="focused-project-title">{focused.title}</h3>
+              {focused.description && (
+                <p className={styles.description}>{focused.description}</p>
+              )}
+              {!!focused.technologies?.length && (
+                <ul className={styles.tech} aria-label="Technologies">
+                  {focused.technologies.map((tech, i) => (
+                    <li key={i}>{tech}</li>
+                  ))}
+                </ul>
+              )}
+              {focused.githubUrl && (
+                <a
+                  className={styles.link}
+                  href={focused.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on GitHub <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
             <button
               type="button"
-              className={styles.posterButton}
-              aria-label={"Show details for " + current.title}
-              onPointerDown={(event) => {
-                swipeStart.current = event.clientX;
-                didSwipe.current = false;
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerUp={(event) => {
-                if (swipeStart.current === null) return;
-                const distance = event.clientX - swipeStart.current;
-                swipeStart.current = null;
-                if (Math.abs(distance) > 35 && projects.length > 1) {
-                  didSwipe.current = true;
-                  step(distance < 0 ? 1 : -1);
-                }
-              }}
-              onPointerCancel={() => { swipeStart.current = null; }}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                  event.preventDefault();
-                  step(event.key === "ArrowRight" ? 1 : -1);
-                }
-              }}
-              onClick={(event) => {
-                if (!didSwipe.current || event.detail === 0) activate(index);
-              }}
+              ref={closeButton}
+              className={styles.focusPicture}
+              aria-label={`Return ${focused.title} to the carousel`}
+              onClick={close}
             >
               <img
-                className={styles.poster}
-                src={items[index].src}
-                alt={current.title}
+                className={styles.focusImage}
+                src={focused.imageUrl || placeholder}
+                alt={focused.title}
                 onError={(event) => {
                   if (event.currentTarget.getAttribute("src") !== placeholder)
                     event.currentTarget.src = placeholder;
                 }}
               />
+              <span className={styles.returnHint}>Select again to return</span>
             </button>
-          )}
-          {near && !unavailable && projects.length > 1 && (
-            <ReflectionCarousel
-              items={items}
-              initialSlide={startIndex}
-              onSelect={report}
-              onActivate={activate}
-              onUnavailable={fallback}
-              navigation={navigate}
-              theme="dark"
-              backgroundColor="transparent"
-              autoRotate={false}
-              wheelRotation={false}
-              lens={false}
-              playVideos={false}
-              ariaLabel="Featured projects"
-            />
-          )}
-          {!focused && (
-            <p className={styles.guide}>
-              {projects.length > 1 && (
-                <>
-                  <span className={styles.mouseHint}>
-                    Shift + scroll or drag to rotate.
-                  </span>
-                  <span className={styles.touchHint}>
-                    Swipe to rotate.
-                  </span>{" "}
-                </>
-              )}
-              Select a project for details.
-            </p>
-          )}
-        </div>
-        <div className={styles.caption}>
-          <div className={styles.heading}>
-            <h3>
-              <button
-                type="button"
-                ref={titleButton}
-                aria-expanded={selected === index}
-                onClick={() => activate(index)}
-              >
-                {current.title}
-              </button>
-            </h3>
-            <div className={styles.tools}>
-              <Link
-                className={styles.link}
-                href="/projects"
-                onNavigate={() =>
-                  window.history.replaceState(
-                    window.history.state,
-                    "",
-                    "#projects",
-                  )
-                }
-              >
-                All projects <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          </div>
-          <div aria-live="polite" aria-atomic="true" className="sr-only">
-            {current.title}, project {index + 1} of {projects.length}
-          </div>
-        </div>
+          </section>
+        )}
       </div>
-      {focused && (
-        <section
-          className={styles.focus}
-          aria-labelledby="focused-project-title"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.stopPropagation();
-              close();
-            }
-          }}
-        >
-          <div className={styles.details}>
-            {focused.category && (
-              <p className={styles.category}>{focused.category}</p>
-            )}
-            <h3 id="focused-project-title">{focused.title}</h3>
-            {focused.description && (
-              <p className={styles.description}>{focused.description}</p>
-            )}
-            {!!focused.technologies?.length && (
-              <ul className={styles.tech} aria-label="Technologies">
-                {focused.technologies.map((tech, i) => (
-                  <li key={i}>{tech}</li>
-                ))}
-              </ul>
-            )}
-            {focused.githubUrl && (
-              <a
-                className={styles.link}
-                href={focused.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View on GitHub <ArrowUpRight size={16} />
-              </a>
-            )}
-          </div>
-          <button
-            type="button"
-            ref={closeButton}
-            className={styles.focusPicture}
-            aria-label={`Return ${focused.title} to the carousel`}
-            onClick={close}
-          >
-            <img
-              className={styles.focusImage}
-              src={focused.imageUrl || placeholder}
-              alt={focused.title}
-              onError={(event) => {
-                if (event.currentTarget.getAttribute("src") !== placeholder)
-                  event.currentTarget.src = placeholder;
-              }}
-            />
-            <span className={styles.returnHint}>Select again to return</span>
-          </button>
-        </section>
+      {!focused && (
+        <p className={styles.guide}>
+          {projects.length > 1 && (
+            <>
+              <span className={styles.mouseHint}>
+                Shift + scroll or drag to rotate.
+              </span>
+              <span className={styles.touchHint}>
+                Swipe to rotate.
+              </span>{" "}
+            </>
+          )}
+          Select a project for details.
+        </p>
       )}
-    </div>
+    </>
   );
 }
 export default function Projects() {

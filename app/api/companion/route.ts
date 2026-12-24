@@ -77,6 +77,74 @@ function smallTalk(question: string, lastReply?: string) {
   return replies[Math.floor(Math.random() * replies.length)];
 }
 
+function portfolioWord(word: string) {
+  const resume = [{ title: "Public résumé", url: resumeUrl }];
+  if (/^(resume|cv)$/.test(word))
+    return {
+      answer:
+        "Here’s Hyder’s public résumé. You can open or download it below.",
+      sources: resume,
+    };
+  if (/^(contact|email)$/.test(word))
+    return {
+      answer:
+        "You can reach Hyder through the contact section of his portfolio.",
+      sources: [{ title: "Contact Hyder", url: "/#contact" }],
+    };
+  if (/^(hash|help)$/.test(word))
+    return {
+      answer:
+        "I’m HASH, Hyder’s little portfolio assistant. Even one word works here. Try “skills” or tell me what you’re curious about.",
+      sources: [],
+    };
+  const subject =
+    word === "canteen"
+      ? "smart canteen"
+      : word === "hope"
+        ? "hope foundation"
+        : word;
+  let entries = topics.filter((item) => item.subject === subject);
+  if (/^(skills?|technologies|stack)$/.test(word))
+    entries = topics.filter((item) => item.collection === "skills");
+  if (
+    /^(education|college|degree|studies|mca|bca|hyder|ashfaq|about)$/.test(word)
+  )
+    entries = topics.filter((item) => !item.collection);
+  if (/^(experience|internships?|interning)$/.test(word))
+    entries = topics.filter((item) => item.collection === "experience");
+  return entries.length
+    ? { answer: entries.map((item) => item.fact).join(" "), sources: resume }
+    : null;
+}
+
+async function defineWord(word: string) {
+  const url =
+    "https://api.dictionaryapi.dev/api/v2/entries/en/" +
+    encodeURIComponent(word);
+  try {
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(3500),
+      next: { revalidate: 86400 },
+    });
+    if (response.ok) {
+      const entry = (await response.json())?.[0];
+      const definition = entry?.meanings?.[0]?.definitions?.[0]?.definition;
+      if (typeof definition === "string" && definition.trim())
+        return {
+          answer:
+            word[0].toUpperCase() + word.slice(1) + " — " + definition.trim(),
+          sources: [{ title: "Dictionary entry", url }],
+        };
+    }
+  } catch {
+    /* Ask for context when the dictionary is unavailable. */
+  }
+  return {
+    answer: "What would you like to know about “" + word + "”?",
+    sources: [],
+  };
+}
+
 async function publicAnswer(
   question: string,
   previous: unknown,
@@ -103,6 +171,16 @@ async function publicAnswer(
     lastTurn?.speaker === "HASH" ? lastTurn.text : undefined,
   );
   if (greeting) return NextResponse.json({ answer: greeting, sources: [] });
+  const normalized = question
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/^q\s*:\s*/, "")
+    .replace(/[.?!]+$/, "")
+    .trim();
+  const word = /^[a-z]{2,60}$/.test(normalized) ? normalized : "";
+  const shortAnswer = word && portfolioWord(word);
+  if (shortAnswer) return NextResponse.json(shortAnswer);
   const intent = newsIntent(question);
   if (intent === "headlines") return NextResponse.json(await headlines());
   if (intent === "search") {
@@ -219,8 +297,15 @@ async function publicAnswer(
       /* The published résumé also covers this question. */
     }
   }
-  const fallback = () =>
-    NextResponse.json({
+  const fallback = async () => {
+    if (
+      word &&
+      !topic &&
+      !aboutHyder &&
+      !/^(why|how|more|yes|no|ok|okay)$/.test(word)
+    )
+      return NextResponse.json(await defineWord(word));
+    return NextResponse.json({
       answer:
         mentioned.length > 1
           ? mentioned.map((item) => item.fact).join(" ")
@@ -230,6 +315,7 @@ async function publicAnswer(
               : "My chat connection is unavailable right now. Could you try that again in a moment?")),
       sources: topic ? sources.slice(0, 1) : [],
     });
+  };
   if (!process.env.OPENROUTER_API_KEY) return fallback();
   try {
     if (!(await reservePublicAnswer())) return fallback();

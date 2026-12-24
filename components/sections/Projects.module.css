@@ -201,10 +201,9 @@
   filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0/0.25));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-animations="disabled"])) .sectionTitle {
-    opacity: var(--heading-opacity, 0);
-    transform: translateY(calc((1 - var(--heading-opacity, 0)) * 10px));
-    color: color-mix(in srgb, var(--portfolio-text) calc(var(--heading-opacity, 0) * 100%), var(--portfolio-accent));
+  :global(html:not([data-animations="disabled"])) .sectionTitle span {
+    --letter-progress: clamp(0, calc(var(--revealed-letters, 0) - var(--letter-index)), 1);
+    color: color-mix(in srgb, var(--portfolio-text) calc(var(--letter-progress) * 100%), var(--portfolio-accent));
   }
   :global(html:not([data-animations="disabled"])) .composition {
     opacity: var(--gallery, 0);

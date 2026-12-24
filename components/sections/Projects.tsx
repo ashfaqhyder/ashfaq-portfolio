@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { getPublishedProjects, type Project } from "@/services/projects";
 import styles from "./Projects.module.css";
@@ -14,6 +14,7 @@ const ReflectionCarousel = dynamic(
     ),
   { ssr: false },
 );
+const sectionTitle = "Projects";
 const placeholder = "/hyder-icon-logo.png";
 
 function ProjectGallery({ projects }: { projects: Project[] }) {
@@ -325,8 +326,8 @@ export default function Projects() {
       );
       // Finish the heading reveal before introducing the carousel.
       node.style.setProperty(
-        "--heading-opacity",
-        String(Math.min(1, progress / 0.7)),
+        "--revealed-letters",
+        String(sectionTitle.length * Math.min(1, progress / 0.7)),
       );
       node.style.setProperty(
         "--gallery",
@@ -364,7 +365,17 @@ export default function Projects() {
       aria-label="Featured projects"
       className={styles.section}
     >
-      <h2 className={styles.sectionTitle}>Projects</h2>
+      <h2 className={styles.sectionTitle} aria-label={sectionTitle}>
+        {Array.from(sectionTitle, (letter, index) => (
+          <span
+            key={index}
+            aria-hidden="true"
+            style={{ "--letter-index": index } as CSSProperties}
+          >
+            {letter}
+          </span>
+        ))}
+      </h2>
       {projects.length ? (
         <ProjectGallery projects={projects} />
       ) : (

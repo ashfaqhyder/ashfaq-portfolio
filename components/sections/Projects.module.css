@@ -14,9 +14,7 @@
   align-items: center;
   gap: 0.7rem;
 }
-.heading {
-  justify-content: space-between;
-}
+
 .stage {
   position: relative;
   isolation: isolate;
@@ -123,13 +121,8 @@
   }
 }
 
-.heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .heading h3 button {
-  text-align: start;
+  text-align: center;
   cursor: pointer;
 }
 .tools {
@@ -145,47 +138,115 @@
 .details {
   padding-block: 0.65rem;
 }
-@media (max-width: 550px) {
-  .heading {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-  }
-  .tools {
-    margin-inline-start: auto;
-  }
+
+.sectionTitle {
+  margin: 0 0 0.25rem;
+  text-align: center;
+  font-size: clamp(2.2rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.composition {
+  display: grid;
+  isolation: isolate;
+}
+.gallery,
+.focus {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.gallery[inert] {
+  filter: blur(7px);
+  opacity: 0.25;
+  pointer-events: none;
+}
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.35rem;
+}
+.heading h3,
+.heading h3 button {
+  text-align: center;
+  margin: 0;
+}
+.focus {
+  position: relative;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 3rem);
+  z-index: 1;
+  padding: 2.8rem clamp(0.5rem, 3vw, 2rem) 1rem;
+  background: color-mix(in srgb, var(--portfolio-background) 62%, transparent);
+  border-radius: 1rem;
+}
+.close {
+  position: absolute;
+  top: 0.4rem;
+  left: clamp(0.5rem, 3vw, 2rem);
+  padding: 0.45rem 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.details {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.details h3 {
+  font-size: clamp(1.25rem, 3.4vw, 2.8rem);
+  line-height: 1.12;
+  margin: 0.25rem 0;
+}
+.details .link {
+  margin-top: 1rem;
+}
+.focusImage {
+  width: 100%;
+  max-height: min(42svh, 23rem);
+  object-fit: contain;
+  filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0/0.25));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-animations="disabled"])) .section[data-visible] {
-    transition:
-      opacity 0.35s ease,
-      transform 0.35s ease;
+  :global(html:not([data-animations="disabled"])) .sectionTitle {
+    opacity: var(--heading-opacity, 0);
+  }
+  :global(html:not([data-animations="disabled"])) .composition {
+    opacity: var(--gallery, 0);
   }
   :global(html:not([data-animations="disabled"]))
-    .section[data-visible="false"] {
-    opacity: 0;
-    transform: translateY(0.75rem);
+    .section:not([data-heading-complete="true"])
+    .composition {
+    visibility: hidden;
   }
-  @supports (animation-timeline: view()) {
-    :global(html:not([data-animations="disabled"])) .section {
-      animation: projectPass linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
+  :global(html:not([data-animations="disabled"])) .focusImage {
+    animation: bringForward 0.48s cubic-bezier(0.18, 0.75, 0.2, 1) both;
+  }
+  :global(html:not([data-animations="disabled"])) .details {
+    animation: revealDetails 0.35s ease-out both;
   }
 }
-@keyframes projectPass {
-  0% {
-    opacity: 0;
-    transform: translateY(1.25rem);
+@keyframes bringForward {
+  from {
+    transform: translateX(-45%) scale(0.68);
+    opacity: 0.25;
   }
-  18%,
-  82% {
-    opacity: 1;
+  to {
     transform: none;
+    opacity: 1;
   }
-  100% {
+}
+@keyframes revealDetails {
+  from {
+    transform: translateX(-0.7rem);
     opacity: 0;
-    transform: translateY(-1.25rem);
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }

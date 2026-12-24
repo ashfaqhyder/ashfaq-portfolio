@@ -18,6 +18,23 @@ const placeholder = "/hyder-icon-logo.png";
 
 function ProjectGallery({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [hasSelected, setHasSelected] = useState(false);
+  const titleButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const activate = useCallback((projectIndex: number) => {
+    setHasSelected(true);
+    setSelected(projectIndex);
+  }, []);
+  useEffect(() => {
+    if (selected !== null) closeButton.current?.focus({ preventScroll: true });
+  }, [selected]);
+  const close = () => {
+    setSelected(null);
+    requestAnimationFrame(() =>
+      titleButton.current?.focus({ preventScroll: true }),
+    );
+  };
+  const focused = selected === null ? null : projects[selected];
   const [index, setIndex] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
   const [near, setNear] = useState(false);
@@ -86,124 +103,149 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
     setGalleryReady(true);
   }, []);
   return (
-    <>
-      <div className={styles.stage} ref={stage}>
-        {(!galleryReady || unavailable || projects.length === 1) && (
-          <button
-            type="button"
-            className={styles.posterButton}
-            aria-label={"Show details for " + current.title}
-            onClick={() => setSelected(index)}
-          >
-            <img
-              className={styles.poster}
-              src={items[index].src}
-              alt={current.title}
-              onError={(event) => {
-                if (event.currentTarget.getAttribute("src") !== placeholder)
-                  event.currentTarget.src = placeholder;
-              }}
-            />
-          </button>
-        )}
-        {near && !unavailable && projects.length > 1 && (
-          <ReflectionCarousel
-            items={items}
-            initialSlide={startIndex}
-            onSelect={report}
-            onActivate={setSelected}
-            onUnavailable={fallback}
-            navigation={navigate}
-            theme="dark"
-            backgroundColor="transparent"
-            autoRotate={false}
-            wheelRotation={false}
-            lens={false}
-            playVideos={false}
-            ariaLabel="Featured projects"
-          />
-        )}
-        {selected === null && (
-          <p className={styles.guide}>
-            {projects.length > 1 && (
-              <>
-                <span className={styles.mouseHint}>
-                  Shift + scroll or drag to rotate.
-                </span>
-                <span className={styles.touchHint}>Swipe to rotate.</span>{" "}
-              </>
-            )}
-            Select a project for details.
-          </p>
-        )}
-      </div>
-      <div className={styles.caption}>
-        <div className={styles.heading}>
-          <h3>
+    <div className={styles.composition}>
+      <div className={styles.gallery} inert={focused !== null}>
+        <div className={styles.stage} ref={stage}>
+          {(!galleryReady || unavailable || projects.length === 1) && (
             <button
               type="button"
-              aria-expanded={selected === index}
-              onClick={() => setSelected(index)}
+              className={styles.posterButton}
+              aria-label={"Show details for " + current.title}
+              onClick={() => activate(index)}
             >
-              {current.title}
+              <img
+                className={styles.poster}
+                src={items[index].src}
+                alt={current.title}
+                onError={(event) => {
+                  if (event.currentTarget.getAttribute("src") !== placeholder)
+                    event.currentTarget.src = placeholder;
+                }}
+              />
             </button>
-          </h3>
-          <div className={styles.tools}>
-            <Link
-              className={styles.link}
-              href="/projects"
-              onNavigate={() =>
-                window.history.replaceState(
-                  window.history.state,
-                  "",
-                  "#projects",
-                )
-              }
-            >
-              All projects <ArrowUpRight size={15} />
-            </Link>
-            {projects.length > 1 && (
-              <div className={styles.controls}>
-                <button
-                  type="button"
-                  aria-label="Previous project"
-                  onClick={() => step(-1)}
-                >
-                  <ArrowLeft />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next project"
-                  onClick={() => step(1)}
-                >
-                  <ArrowRight />
-                </button>
-              </div>
-            )}
+          )}
+          {near && !unavailable && projects.length > 1 && (
+            <ReflectionCarousel
+              items={items}
+              initialSlide={startIndex}
+              onSelect={report}
+              onActivate={activate}
+              onUnavailable={fallback}
+              navigation={navigate}
+              theme="dark"
+              backgroundColor="transparent"
+              autoRotate={false}
+              wheelRotation={false}
+              lens={false}
+              playVideos={false}
+              ariaLabel="Featured projects"
+            />
+          )}
+          {!hasSelected && (
+            <p className={styles.guide}>
+              {projects.length > 1 && (
+                <>
+                  <span className={styles.mouseHint}>
+                    Shift + scroll or drag to rotate.
+                  </span>
+                  <span className={styles.touchHint}>
+                    Swipe to rotate.
+                  </span>{" "}
+                </>
+              )}
+              Select a project for details.
+            </p>
+          )}
+        </div>
+        <div className={styles.caption}>
+          <div className={styles.heading}>
+            <h3>
+              <button
+                type="button"
+                ref={titleButton}
+                aria-expanded={selected === index}
+                onClick={() => activate(index)}
+              >
+                {current.title}
+              </button>
+            </h3>
+            <div className={styles.tools}>
+              <Link
+                className={styles.link}
+                href="/projects"
+                onNavigate={() =>
+                  window.history.replaceState(
+                    window.history.state,
+                    "",
+                    "#projects",
+                  )
+                }
+              >
+                All projects <ArrowUpRight size={15} />
+              </Link>
+              {projects.length > 1 && (
+                <div className={styles.controls}>
+                  <button
+                    type="button"
+                    aria-label="Previous project"
+                    onClick={() => step(-1)}
+                  >
+                    <ArrowLeft />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next project"
+                    onClick={() => step(1)}
+                  >
+                    <ArrowRight />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true" className="sr-only">
+            {current.title}, project {index + 1} of {projects.length}
           </div>
         </div>
-        <div aria-live="polite" aria-atomic="true" className="sr-only">
-          {current.title}, project {index + 1} of {projects.length}
-        </div>
-        {selected === index && (
+      </div>
+      {focused && (
+        <section
+          className={styles.focus}
+          aria-labelledby="focused-project-title"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.stopPropagation();
+              close();
+            }
+          }}
+        >
+          <button
+            ref={closeButton}
+            type="button"
+            className={styles.close}
+            onClick={close}
+          >
+            Back to carousel
+          </button>
           <div className={styles.details}>
-            {current.category && (
-              <p className={styles.category}>{current.category}</p>
+            {focused.category && (
+              <p className={styles.category}>{focused.category}</p>
             )}
-            {current.description && (
-              <p className={styles.description}>{current.description}</p>
+            <h3 id="focused-project-title">{focused.title}</h3>
+            {focused.description && (
+              <p className={styles.description}>{focused.description}</p>
             )}
-            {!!current.technologies?.length && (
+            {!!focused.technologies?.length && (
               <ul className={styles.tech} aria-label="Technologies">
-                {current.technologies.map((tech, i) => (
+                {focused.technologies.map((tech, i) => (
                   <li key={i}>{tech}</li>
                 ))}
               </ul>
             )}
-            {current.githubUrl && (
+            {focused.githubUrl && (
               <a
                 className={styles.link}
-                href={current.githubUrl}
+                href={focused.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -211,9 +253,18 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
               </a>
             )}
           </div>
-        )}
-      </div>
-    </>
+          <img
+            className={styles.focusImage}
+            src={focused.imageUrl || placeholder}
+            alt={focused.title}
+            onError={(event) => {
+              if (event.currentTarget.getAttribute("src") !== placeholder)
+                event.currentTarget.src = placeholder;
+            }}
+          />
+        </section>
+      )}
+    </div>
   );
 }
 export default function Projects() {
@@ -242,15 +293,53 @@ export default function Projects() {
     if (!node || !projects) return;
     if (window.location.hash === "#projects")
       node.scrollIntoView({ block: "center", behavior: "instant" });
-    if (CSS.supports("animation-timeline: view()")) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        node.dataset.visible = String(entry.isIntersecting);
-      },
-      { threshold: 0.08 },
-    );
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const visibleEdge = Math.min(window.innerHeight - rect.top, rect.bottom);
+      const revealDistance = Math.min(
+        180,
+        window.innerHeight * 0.24,
+        rect.height * 0.7,
+      );
+      const progress = Math.max(
+        0,
+        Math.min(1, visibleEdge / Math.max(1, revealDistance)),
+      );
+      // Finish the heading reveal before introducing the carousel.
+      node.style.setProperty(
+        "--heading-opacity",
+        String(Math.min(1, progress / 0.7)),
+      );
+      node.style.setProperty(
+        "--gallery",
+        String(Math.max(0, (progress - 0.7) / 0.3)),
+      );
+      node.dataset.headingComplete = String(progress >= 0.7);
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      window.removeEventListener("scroll", schedule);
+      if (entry.isIntersecting)
+        window.addEventListener("scroll", schedule, { passive: true });
+      schedule();
+    });
     observer.observe(node);
-    return () => observer.disconnect();
+    const resize = new ResizeObserver(schedule);
+    resize.observe(node);
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule);
+    };
   }, [projects]);
   if (!projects) return null;
   return (
@@ -260,6 +349,7 @@ export default function Projects() {
       aria-label="Featured projects"
       className={styles.section}
     >
+      <h2 className={styles.sectionTitle}>Projects</h2>
       {projects.length ? (
         <ProjectGallery projects={projects} />
       ) : (

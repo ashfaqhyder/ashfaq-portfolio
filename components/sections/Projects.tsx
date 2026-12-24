@@ -56,7 +56,6 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
       projects.map((project) => ({
         src: project.imageUrl || placeholder,
         alt: project.title,
-        title: project.title,
       })),
     [projects],
   );
@@ -285,6 +284,7 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
 }
 export default function Projects() {
   const section = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [projects, setProjects] = useState<Project[] | null>(null);
   useEffect(() => {
     let active = true;
@@ -306,34 +306,30 @@ export default function Projects() {
   }, []);
   useEffect(() => {
     const node = section.current;
-    if (!node || !projects) return;
-    if (window.location.hash === "#projects")
-      node.scrollIntoView({ block: "center", behavior: "instant" });
+    const pinned = panel.current;
+    if (!node || !pinned || !projects) return;
+    const travel = () => node.offsetHeight - pinned.offsetHeight;
+    if (window.location.hash === "#projects") {
+      // Return from the archive with the active project and its caption visible.
+      window.scrollTo({
+        top: window.scrollY + node.getBoundingClientRect().top + travel() * 0.9,
+        behavior: "instant",
+      });
+    }
     let frame = 0;
     function update() {
       frame = 0;
       if (!node) return;
-      const rect = node.getBoundingClientRect();
-      const visibleEdge = Math.min(window.innerHeight - rect.top, rect.bottom);
-      const revealDistance = Math.min(
-        180,
-        window.innerHeight * 0.24,
-        rect.height * 0.7,
-      );
-      const progress = Math.max(
-        0,
-        Math.min(1, visibleEdge / Math.max(1, revealDistance)),
-      );
-      // Finish the heading reveal before introducing the carousel.
-      node.style.setProperty(
-        "--revealed-letters",
-        String(sectionTitle.length * Math.min(1, progress / 0.7)),
-      );
-      node.style.setProperty(
-        "--gallery",
-        String(Math.max(0, (progress - 0.7) / 0.3)),
-      );
-      node.dataset.headingComplete = String(progress >= 0.7);
+      const progress = Math.max(0, -node.getBoundingClientRect().top / Math.max(1, travel()));
+      const phase = (start: number, end: number) =>
+        Math.min(1, Math.max(0, (progress - start) / (end - start)));
+      const gallery = phase(0.4, 0.67);
+      const caption = phase(0.67, 0.85);
+      node.style.setProperty("--revealed-letters", String(sectionTitle.length * phase(0, 0.4)));
+      node.style.setProperty("--gallery", String(gallery));
+      node.style.setProperty("--caption", String(caption));
+      node.dataset.galleryVisible = String(gallery > 0);
+      node.dataset.captionVisible = String(caption > 0);
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -363,26 +359,29 @@ export default function Projects() {
       ref={section}
       id="projects"
       aria-label="Featured projects"
+      data-has-projects={projects.length > 0}
       className={styles.section}
     >
-      <h2 className={styles.sectionTitle} aria-label={sectionTitle}>
-        {Array.from(sectionTitle, (letter, index) => (
-          <span
-            key={index}
-            aria-hidden="true"
-            style={{ "--letter-index": index } as CSSProperties}
-          >
-            {letter}
-          </span>
-        ))}
-      </h2>
-      {projects.length ? (
-        <ProjectGallery projects={projects} />
-      ) : (
-        <Link className={styles.link} href="/projects">
-          View all projects <ArrowUpRight size={16} />
-        </Link>
-      )}
+      <div ref={panel} className={styles.panel}>
+        <h2 className={styles.sectionTitle} aria-label={sectionTitle}>
+          {Array.from(sectionTitle, (letter, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              style={{ "--letter-index": index } as CSSProperties}
+            >
+              {letter}
+            </span>
+          ))}
+        </h2>
+        {projects.length ? (
+          <ProjectGallery projects={projects} />
+        ) : (
+          <Link className={styles.link} href="/projects">
+            View all projects <ArrowUpRight size={16} />
+          </Link>
+        )}
+      </div>
     </section>
   );
 }

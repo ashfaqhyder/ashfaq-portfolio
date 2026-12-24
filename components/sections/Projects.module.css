@@ -1,10 +1,12 @@
 .section {
   color: var(--portfolio-text);
-  padding: clamp(1rem, 3vw, 2.5rem) max(1rem, 5vw);
   max-width: 100rem;
   margin-inline: auto;
   background: transparent;
   scroll-margin-block: 2rem;
+}
+.panel {
+  padding: clamp(1rem, 3vw, 2.5rem) max(1rem, 5vw);
 }
 .heading,
 .link,
@@ -201,16 +203,32 @@
   filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0/0.25));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:not([data-animations="disabled"])) .sectionTitle span {
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"]::after {
+    content: "";
+    display: block;
+    height: 145svh;
+  }
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .panel {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding-top: clamp(2.5rem, 7svh, 5rem);
+  }
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .sectionTitle span {
     --letter-progress: clamp(0, calc(var(--revealed-letters, 0) - var(--letter-index)), 1);
     color: color-mix(in srgb, var(--portfolio-text) calc(var(--letter-progress) * 100%), var(--portfolio-accent));
   }
   :global(html:not([data-animations="disabled"])) .composition {
     opacity: var(--gallery, 0);
   }
-  :global(html:not([data-animations="disabled"]))
-    .section:not([data-heading-complete="true"])
-    .composition {
+  :global(html:not([data-animations="disabled"])) .caption,
+  :global(html:not([data-animations="disabled"])) .guide {
+    opacity: var(--caption, 0);
+  }
+  :global(html:not([data-animations="disabled"])) .section:not([data-gallery-visible="true"]) .composition,
+  :global(html:not([data-animations="disabled"])) .section:not([data-caption-visible="true"]) .caption,
+  :global(html:not([data-animations="disabled"])) .section:not([data-caption-visible="true"]) .guide {
     visibility: hidden;
   }
   :global(html:not([data-animations="disabled"])) .focusPicture {

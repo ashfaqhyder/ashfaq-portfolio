@@ -36,7 +36,7 @@ export default function Home() {
   useEffect(() => {
     const returning = sessionStorage.getItem(RETURN_KEY);
 
-    if (returning === "true") {
+    if (returning === "true" || window.location.hash === "#projects") {
       sessionStorage.removeItem(RETURN_KEY);
       setIntroComplete(true);
     } else {
@@ -50,12 +50,12 @@ export default function Home() {
   // Gallery-specific history is handled inside BeyondTheFrame.
   useEffect(() => {
     if (typeof window === "undefined" || window.matchMedia("(min-width: 768px)").matches) return;
-    const marker = { portfolioBackEntry: true };
+    const marker = { ...window.history.state, portfolioBackEntry: true };
     window.history.pushState(marker, "");
     window.history.pushState({ ...marker, portfolioBackExit: true }, "");
     let atHero = false;
     const onPopState = (event: PopStateEvent) => {
-      if (event.state?.screenCultureGallery) return;
+      if (event.state?.screenCultureGallery || window.location.hash === "#projects") return;
       if (!atHero) {
         atHero = true;
         document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" });

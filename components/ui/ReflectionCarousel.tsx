@@ -54,6 +54,7 @@ export interface ReflectionCarouselProps {
   /** Media arranged around the ring, with the first item at the front. */
   items: ReflectionCarouselItem[];
   onSelect: (index: number) => void;
+  onActivate: (index: number) => void;
   onUnavailable: () => void;
   navigation: RefObject<((key: string | number) => void) | null>;
   /** Additional classes for the stage. */
@@ -662,6 +663,7 @@ export function ReflectionCarousel({
   items,
   className,
   onSelect,
+  onActivate,
   onUnavailable,
   navigation: navigateRef,
   initialSlide = 0,
@@ -1017,8 +1019,10 @@ export function ReflectionCarousel({
     };
     const open = (index: number) => {
       const item = visibleItems[((index % length) + length) % length]!;
-      if (!item.href) focusPanel(index, count);
-      else if (item.newTab)
+      if (!item.href) {
+        focusPanel(index, count);
+        onActivate(((index % length) + length) % length);
+      } else if (item.newTab)
         window.open(item.href, "_blank", "noopener,noreferrer");
       else window.location.assign(item.href);
     };
@@ -1281,6 +1285,7 @@ export function ReflectionCarousel({
     visibleItems,
     navigateRef,
     onSelect,
+    onActivate,
     onUnavailable,
     panelHeight,
     titleSize,

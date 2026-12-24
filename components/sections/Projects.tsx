@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { getPublishedProjects, type Project } from "@/services/projects";
 import styles from "./Projects.module.css";
 
@@ -18,17 +18,26 @@ const placeholder = "/hyder-icon-logo.png";
 
 function ProjectGallery({ projects }: { projects: Project[] }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [hasSelected, setHasSelected] = useState(false);
+  const returning = useRef(false);
+  const swipeStart = useRef<number | null>(null);
+  const didSwipe = useRef(false);
   const titleButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const activate = useCallback((projectIndex: number) => {
-    setHasSelected(true);
     setSelected(projectIndex);
   }, []);
   useEffect(() => {
     if (selected !== null) closeButton.current?.focus({ preventScroll: true });
   }, [selected]);
-  const close = () => {
+  const close = async () => {
+    if (returning.current) return;
+    returning.current = true;
+    const motion = closeButton.current?.getAnimations()[0];
+    if (motion) {
+      motion.reverse();
+      await motion.finished.catch(() => {});
+    }
+    returning.current = false;
     setSelected(null);
     requestAnimationFrame(() =>
       titleButton.current?.focus({ preventScroll: true }),
@@ -111,7 +120,30 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
               type="button"
               className={styles.posterButton}
               aria-label={"Show details for " + current.title}
-              onClick={() => activate(index)}
+              onPointerDown={(event) => {
+                swipeStart.current = event.clientX;
+                didSwipe.current = false;
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerUp={(event) => {
+                if (swipeStart.current === null) return;
+                const distance = event.clientX - swipeStart.current;
+                swipeStart.current = null;
+                if (Math.abs(distance) > 35 && projects.length > 1) {
+                  didSwipe.current = true;
+                  step(distance < 0 ? 1 : -1);
+                }
+              }}
+              onPointerCancel={() => { swipeStart.current = null; }}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                  event.preventDefault();
+                  step(event.key === "ArrowRight" ? 1 : -1);
+                }
+              }}
+              onClick={(event) => {
+                if (!didSwipe.current || event.detail === 0) activate(index);
+              }}
             >
               <img
                 className={styles.poster}
@@ -141,7 +173,7 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
               ariaLabel="Featured projects"
             />
           )}
-          {!hasSelected && (
+          {!focused && (
             <p className={styles.guide}>
               {projects.length > 1 && (
                 <>
@@ -183,24 +215,6 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
               >
                 All projects <ArrowUpRight size={15} />
               </Link>
-              {projects.length > 1 && (
-                <div className={styles.controls}>
-                  <button
-                    type="button"
-                    aria-label="Previous project"
-                    onClick={() => step(-1)}
-                  >
-                    <ArrowLeft />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next project"
-                    onClick={() => step(1)}
-                  >
-                    <ArrowRight />
-                  </button>
-                </div>
-              )}
             </div>
           </div>
           <div aria-live="polite" aria-atomic="true" className="sr-only">
@@ -219,14 +233,6 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
             }
           }}
         >
-          <button
-            ref={closeButton}
-            type="button"
-            className={styles.close}
-            onClick={close}
-          >
-            Back to carousel
-          </button>
           <div className={styles.details}>
             {focused.category && (
               <p className={styles.category}>{focused.category}</p>
@@ -253,15 +259,24 @@ function ProjectGallery({ projects }: { projects: Project[] }) {
               </a>
             )}
           </div>
-          <img
-            className={styles.focusImage}
-            src={focused.imageUrl || placeholder}
-            alt={focused.title}
-            onError={(event) => {
-              if (event.currentTarget.getAttribute("src") !== placeholder)
-                event.currentTarget.src = placeholder;
-            }}
-          />
+          <button
+            type="button"
+            ref={closeButton}
+            className={styles.focusPicture}
+            aria-label={`Return ${focused.title} to the carousel`}
+            onClick={close}
+          >
+            <img
+              className={styles.focusImage}
+              src={focused.imageUrl || placeholder}
+              alt={focused.title}
+              onError={(event) => {
+                if (event.currentTarget.getAttribute("src") !== placeholder)
+                  event.currentTarget.src = placeholder;
+              }}
+            />
+            <span className={styles.returnHint}>Select again to return</span>
+          </button>
         </section>
       )}
     </div>

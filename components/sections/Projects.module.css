@@ -1,13 +1,12 @@
 .section {
   color: var(--portfolio-text);
   padding: clamp(1rem, 3vw, 2.5rem) max(1rem, 5vw);
-  max-width: 76rem;
+  max-width: 100rem;
   margin-inline: auto;
   background: transparent;
   scroll-margin-block: 2rem;
 }
 .heading,
-.controls,
 .link,
 .tech {
   display: flex;
@@ -18,11 +17,11 @@
 .stage {
   position: relative;
   isolation: isolate;
-  height: clamp(12rem, 30vw, 21rem);
+  height: clamp(16rem, 44vw, 34rem);
   overflow: hidden;
   border-radius: 1rem;
   background: transparent;
-  max-height: 55svh;
+  max-height: 61svh;
   margin: 0;
 }
 .poster {
@@ -43,23 +42,6 @@
   line-height: 1.15;
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
-}
-.controls {
-  flex-shrink: 0;
-  gap: 0.2rem;
-}
-.controls button {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  border: 1px solid var(--portfolio-border);
-  cursor: pointer;
-}
-.controls button:hover,
-.controls button:focus-visible {
-  border-color: currentColor;
 }
 .category,
 .tech {
@@ -96,13 +78,14 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  touch-action: pan-y;
   cursor: pointer;
 }
 .guide {
   position: absolute;
-  right: 0.5rem;
-  top: 0.25rem;
-  text-align: right;
+  left: 0.5rem;
+  bottom: 0.25rem;
+  text-align: left;
   pointer-events: none;
   font-size: 0.75rem;
   line-height: 1.35;
@@ -141,10 +124,12 @@
 
 .sectionTitle {
   margin: 0 0 0.25rem;
-  text-align: center;
-  font-size: clamp(2.2rem, 6vw, 5rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
+  text-align: left;
+  font-family: Syne, sans-serif;
+  font-size: clamp(3rem, 6.5vw, 7rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
   white-space: nowrap;
 }
 .composition {
@@ -181,17 +166,21 @@
   gap: clamp(0.75rem, 3vw, 3rem);
   z-index: 1;
   padding: 2.8rem clamp(0.5rem, 3vw, 2rem) 1rem;
-  background: color-mix(in srgb, var(--portfolio-background) 62%, transparent);
+  background: transparent;
   border-radius: 1rem;
 }
-.close {
-  position: absolute;
-  top: 0.4rem;
-  left: clamp(0.5rem, 3vw, 2rem);
-  padding: 0.45rem 0;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.focusPicture {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
+}
+.returnHint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--portfolio-muted);
 }
 .details {
   min-width: 0;
@@ -214,6 +203,8 @@
 @media (prefers-reduced-motion: no-preference) {
   :global(html:not([data-animations="disabled"])) .sectionTitle {
     opacity: var(--heading-opacity, 0);
+    transform: translateY(calc((1 - var(--heading-opacity, 0)) * 10px));
+    color: color-mix(in srgb, var(--portfolio-text) calc(var(--heading-opacity, 0) * 100%), var(--portfolio-accent));
   }
   :global(html:not([data-animations="disabled"])) .composition {
     opacity: var(--gallery, 0);
@@ -223,7 +214,7 @@
     .composition {
     visibility: hidden;
   }
-  :global(html:not([data-animations="disabled"])) .focusImage {
+  :global(html:not([data-animations="disabled"])) .focusPicture {
     animation: bringForward 0.48s cubic-bezier(0.18, 0.75, 0.2, 1) both;
   }
   :global(html:not([data-animations="disabled"])) .details {

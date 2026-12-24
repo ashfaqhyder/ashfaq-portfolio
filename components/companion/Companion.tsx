@@ -121,6 +121,12 @@ export default function Companion({ admin = false }: { admin?: boolean }) {
   const [inserted, setInserted] = useState(false);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
+    if (!bubble) return;
+    const timeout = window.setTimeout(() => setBubble(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [bubble]);
+
+  useEffect(() => {
     const seenKey = "hash-introduced-" + (admin ? "cms" : "public");
     const firstFrame = requestAnimationFrame(() => {
       let seen = false;

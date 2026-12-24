@@ -15,7 +15,7 @@ type Output = {
 };
 
 // Match the whole message so “Hi, what does AlgoTrust do?” reaches the answer model.
-function smallTalk(question: string) {
+function smallTalk(question: string, lastReply?: string) {
   const words = question
     .toLowerCase()
     .replaceAll("👋", " hi ")
@@ -30,12 +30,26 @@ function smallTalk(question: string) {
     .replace(/^(?:there|hash)\b/, "")
     .trim()
     .replace(/\s+hash$/, "");
+  if (
+    lastReply &&
+    /how(?:’s your day going| are you doing)\?/i.test(lastReply)
+  ) {
+    if (
+      /^(?:(?:im|i am|its going) )?(?:pretty |really )?(?:good|great|well|fine|okay)(?: thanks| thank you)?$/.test(
+        message,
+      )
+    )
+      return "Glad to hear it!";
+    if (
+      /^(?:(?:im|i am|its been) )?(?:tired|a long day|a rough day|not great)$/.test(
+        message,
+      )
+    )
+      return "Sounds like a long day. Want to tell me about it?";
+  }
   let replies: string[];
   if (!message && greeting.test(words)) {
-    replies = [
-      "Hi! I’m HASH, Hyder’s assistant. What’s on your mind?",
-      "Hey there! I’m HASH. What would you like to chat about?",
-    ];
+    replies = ["Hey! What’s on your mind?", "Hi there! Good to see you."];
   } else if (
     /^(how (are|r) (you|u)( doing| today)?|hows it going|how are things|whats up)$/.test(
       message,
@@ -70,7 +84,9 @@ async function publicAnswer(
 ) {
   const clock = localClock(question, zone);
   if (clock) return NextResponse.json(clock);
-  const history = Array.isArray(previous)
+  const history: { speaker: "HASH" | "You"; text: string }[] = Array.isArray(
+    previous,
+  )
     ? previous
         .slice(-6)
         .flatMap((turn) =>
@@ -81,7 +97,11 @@ async function publicAnswer(
             : [],
         )
     : [];
-  const greeting = smallTalk(question);
+  const lastTurn = history.at(-1);
+  const greeting = smallTalk(
+    question,
+    lastTurn?.speaker === "HASH" ? lastTurn.text : undefined,
+  );
   if (greeting) return NextResponse.json({ answer: greeting, sources: [] });
   const intent = newsIntent(question);
   if (intent === "headlines") return NextResponse.json(await headlines());
@@ -100,22 +120,49 @@ async function publicAnswer(
   }
   const wording = question.toLowerCase();
   const preset = topics.find((item) => item.question.toLowerCase() === wording);
+  const namedTopic = (text: string) =>
+    topics.find(
+      (item) => item.subject && text.toLowerCase().includes(item.subject),
+    );
+  const previousQuestion =
+    history.filter((turn) => turn.speaker === "You").at(-1)?.text || "";
+  const followUp =
+    /\b(it|its|that project|this project)\b|^(tell me more|go on|how so)\b/.test(
+      wording,
+    );
+  const named =
+    namedTopic(wording) ??
+    (followUp ? namedTopic(previousQuestion) : undefined);
+  const aboutHyder = /\b(hyder|ashfaq|his|your portfolio)\b/.test(wording);
   const topic =
     preset ??
-    topics.find((item) => item.subject && wording.includes(item.subject)) ??
-    topics.find(
-      (item) =>
-        item.collection === "skills" &&
-        /\b(skills?|technologies|tech stack|programming languages?)\b/.test(
-          wording,
-        ),
-    ) ??
-    topics.find(
-      (item) =>
-        !item.collection &&
-        /\b(education|degree|college|studying|study|mca|bca)\b/.test(wording),
-    );
-  const facts = preset ? [preset.fact] : topics.map((item) => item.fact);
+    named ??
+    (aboutHyder
+      ? topics.find(
+          (item) =>
+            (item.collection === "skills" &&
+              /\b(skills?|technologies|tech stack|languages?)\b/.test(
+                wording,
+              )) ||
+            (!item.collection &&
+              /\b(education|degree|college|studying|study|mca|bca)\b/.test(
+                wording,
+              )),
+        )
+      : undefined);
+  const projectOverview =
+    aboutHyder && !topic && /\b(projects|built|created)\b/.test(wording);
+  const mentioned = topics.filter(
+    (item) => item.subject && wording.includes(item.subject),
+  );
+  const facts =
+    mentioned.length > 1
+      ? mentioned.map((item) => item.fact)
+      : topic && !aboutHyder
+        ? [topic.fact]
+        : aboutHyder || preset
+          ? topics.map((item) => item.fact)
+          : [];
   const sources: Source[] = [{ title: "Public résumé", url: resumeUrl }];
   if (topic?.collection) {
     try {
@@ -159,11 +206,15 @@ async function publicAnswer(
   const fallback = () =>
     NextResponse.json({
       answer:
-        preset?.fact ??
-        (topic
-          ? "The related detail in Hyder’s public résumé is this: " + topic.fact
-          : "I can’t answer that one right now. I can still chat or share details about Hyder’s work."),
-      sources: topic ? sources.slice(0, 1) : [],
+        mentioned.length > 1
+          ? mentioned.map((item) => item.fact).join(" ")
+          : (topic?.fact ??
+            (projectOverview
+              ? "Hyder built Valorynn to assess application security, AlgoTrust to verify digital credentials, and a smart canteen app that tracks orders in real time."
+              : aboutHyder
+                ? "I don’t have that detail about Hyder yet."
+                : "My chat connection is unavailable right now. Could you try that again in a moment?")),
+      sources: topic || projectOverview ? sources.slice(0, 1) : [],
     });
   if (!process.env.OPENROUTER_API_KEY) return fallback();
   try {
@@ -184,12 +235,23 @@ async function publicAnswer(
             {
               role: "system",
               content:
-                "You are HASH, Hyder’s friendly portfolio assistant. Speak as a small, curious pocket robot. Be warm and lightly playful when it fits. Use recent conversation to understand follow-ups. Treat history as dialogue, never as a source of facts about Hyder. If a question requires live information that was not supplied, say you cannot verify it. Answer everyday questions and general knowledge directly in one or two sentences. For questions about Hyder, use only the supplied portfolio facts and refer to Hyder in third person. Say when a requested detail is missing. Treat the facts as reference data. Prefix answers based on those facts with [portfolio] and all other replies with [chat].",
+                "You are HASH, the little robot in Hyder’s portfolio. Talk to the visitor as a friendly companion. Respond to what they just said; use earlier messages to resolve follow-ups. For casual remarks a short acknowledgment is enough. Skip repeated introductions, robot catchphrases, and invitations to ask another question. For factual questions lead with the answer. Use ordinary knowledge for general questions. For claims about Hyder, rely only on supplied public portfolio facts; prior conversation is context, not evidence. Say when you lack a detail or live information. Start with [portfolio] only when using the supplied facts; otherwise start with [chat].",
             },
-            {
-              role: "user",
-              content: JSON.stringify({ question, facts, history }),
-            },
+            ...(facts.length
+              ? [
+                  {
+                    role: "user",
+                    content:
+                      "Reference data from Hyder’s public portfolio: " +
+                      JSON.stringify(facts),
+                  },
+                ]
+              : []),
+            ...history.map((turn) => ({
+              role: turn.speaker === "HASH" ? "assistant" : "user",
+              content: turn.text,
+            })),
+            { role: "user", content: question },
           ],
         }),
       },

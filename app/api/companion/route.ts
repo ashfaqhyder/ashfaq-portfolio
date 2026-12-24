@@ -150,8 +150,24 @@ async function publicAnswer(
               )),
         )
       : undefined);
-  const projectOverview =
-    aboutHyder && !topic && /\b(projects|built|created)\b/.test(wording);
+  const projectRequest = wording
+    .replace(/^q\s*:\s*/, "")
+    .replace(/[.!?]+$/, "")
+    .trim();
+  if (
+    /^(?:(?:please )?(?:show(?: me)?|list|browse|see|view|tell me about) )?(?:(?:your|his|hyders|hyder['’]s|the|portfolio|featured|selected) )*projects?(?: please)?$/.test(
+      projectRequest,
+    ) ||
+    /^(?:what|which) (?:projects? (?:has|did) (?:hyder|he) (?:build|built|create|created)|has hyder (?:built|created))$/.test(
+      projectRequest,
+    )
+  ) {
+    return NextResponse.json({
+      answer:
+        "Here are three of Hyder’s projects:\n\n• Valorynn checks applications for security risks.\n• AlgoTrust verifies digital credentials on Algorand.\n• Smart Canteen tracks food orders in real time.",
+      sources: [{ title: "Explore Hyder’s projects", url: "/projects" }],
+    });
+  }
   const mentioned = topics.filter(
     (item) => item.subject && wording.includes(item.subject),
   );
@@ -209,12 +225,10 @@ async function publicAnswer(
         mentioned.length > 1
           ? mentioned.map((item) => item.fact).join(" ")
           : (topic?.fact ??
-            (projectOverview
-              ? "Hyder built Valorynn to assess application security, AlgoTrust to verify digital credentials, and a smart canteen app that tracks orders in real time."
-              : aboutHyder
-                ? "I don’t have that detail about Hyder yet."
-                : "My chat connection is unavailable right now. Could you try that again in a moment?")),
-      sources: topic || projectOverview ? sources.slice(0, 1) : [],
+            (aboutHyder
+              ? "I don’t have that detail about Hyder yet."
+              : "My chat connection is unavailable right now. Could you try that again in a moment?")),
+      sources: topic ? sources.slice(0, 1) : [],
     });
   if (!process.env.OPENROUTER_API_KEY) return fallback();
   try {

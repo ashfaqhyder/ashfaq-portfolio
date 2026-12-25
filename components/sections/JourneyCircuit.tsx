@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { BriefcaseBusiness, GraduationCap } from "lucide-react";
+import { useMemo, useState } from "react";
+import { BriefcaseBusiness, GraduationCap, BookOpen, Building2 } from "lucide-react";
 import type { Experience } from "@/services/experience";
+import { CircuitBoard, type CircuitConnection, type CircuitNode } from "@/components/ui/circuit-board";
 import styles from "./JourneyCircuit.module.css";
 
 function dates(entry: Experience) {
@@ -28,52 +29,55 @@ function Details({ entry }: { entry: Experience }) {
   );
 }
 
-function Trace({ selected }: { selected: boolean }) {
-  const path = "M0 22 H18 L30 10 H70 L82 22 H100";
-  return (
-    <svg className={styles.trace} viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-      <path className={styles.wire} d={path} pathLength="1" />
-      {selected && <path className={styles.pulse} d={path} pathLength="1" />}
-    </svg>
-  );
+function layout(entries: Experience[]) {
+  const degrees = entries.filter(entry => entry.track === "education");
+  const work = entries.filter(entry => entry.track !== "education");
+  // The first and last qualifications bookend parallel work and study nodes.
+  const ordered = degrees.length > 1
+    ? [degrees[0], ...work, ...degrees.slice(1)]
+    : [...degrees, ...work];
+  const ranks: Experience[][] = [];
+  if (ordered.length) ranks.push([ordered[0]]);
+  for (let i = 1; i < ordered.length - 1; i += 2) {
+    ranks.push(ordered.slice(i, Math.min(i + 2, ordered.length - 1)));
+  }
+  if (ordered.length > 1) ranks.push([ordered[ordered.length - 1]]);
+
+  const connections: CircuitConnection[] = [];
+  const nodes: CircuitNode[] = [];
+  ranks.forEach((rank, column) => {
+    rank.forEach((entry, index) => {
+      if (!entry.id) return;
+      const education = entry.track === "education";
+      const Icon = education ? (entry.currentlyWorking ? GraduationCap : BookOpen)
+        : (index === 0 ? Building2 : BriefcaseBusiness);
+      nodes.push({
+        id: entry.id, icon: <Icon size={22} aria-hidden="true" />,
+        label: education ? entry.role : entry.organization,
+        category: education ? "Education" : "Experience", caption: dates(entry),
+        column: column + 1, row: rank.length === 1 ? 2 : 1 + 2 * index,
+      });
+      const previous = ranks[column - 1] ?? [];
+      previous.forEach((source, sourceIndex) => {
+        if (source.id && (rank.length === 1 || previous.length === 1 || sourceIndex === index)) {
+          connections.push({ from: source.id, to: entry.id! });
+        }
+      });
+    });
+  });
+  return { nodes, connections };
 }
 
 export default function JourneyCircuit({ entries, ready }: { entries: Experience[]; ready: boolean }) {
+  const graph = useMemo(() => layout(entries), [entries]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = entries.find(entry => entry.id === selectedId);
   return (
     <div className={styles.board} data-ready={ready}>
       <p className={styles.hint}>Select a node to explore.</p>
-      {(["experience", "education"] as const).map(track => {
-        const education = track === "education";
-        const nodes = entries.filter(entry => (entry.track ?? "experience") === track);
-        if (!nodes.length) return null;
-        const Icon = education ? GraduationCap : BriefcaseBusiness;
-        return (
-          <section className={styles.track} key={track}>
-            <h3><Icon size={16} aria-hidden="true" />{education ? "Education" : "Experience"}</h3>
-            <ol className={styles.nodes}>
-              {nodes.map(entry => {
-                const active = entry.id === selectedId;
-                return (
-                  <li key={entry.id}>
-                    <button type="button" aria-expanded={active} className={styles.node}
-                      onClick={() => setSelectedId(active ? null : entry.id ?? null)}>
-                      <Trace selected={active} />
-                      <span className={styles.port} aria-hidden="true" />
-                      <strong>{education ? entry.role : entry.organization}</strong>
-                      {education && <span>{entry.organization}</span>}
-                      <small>{dates(entry)}</small>
-                    </button>
-                    {active && <div className={styles.inlineDetails}><Details entry={entry} /></div>}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        );
-      })}
-      {selected && <div className={styles.wideDetails}><Details entry={selected} /></div>}
+      {ready && <CircuitBoard {...graph} selected={selectedId}
+        onSelect={id => setSelectedId(current => current === id ? null : id)}
+        details={selected ? <Details entry={selected} /> : null} />}
     </div>
   );
 }

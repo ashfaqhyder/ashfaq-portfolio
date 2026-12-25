@@ -365,17 +365,22 @@ export default function Projects() {
       className={styles.section}
     >
       <div ref={panel} className={styles.panel}>
-        <h2 className={styles.sectionTitle} aria-label={sectionTitle}>
-          {Array.from(sectionTitle, (letter, index) => (
-            <span
-              key={index}
-              aria-hidden="true"
-              style={{ "--letter-index": index } as CSSProperties}
-            >
-              {letter}
-            </span>
-          ))}
-        </h2>
+        <header className="mx-[calc(0px-var(--side-padding))] px-6 sm:px-10 md:px-14 lg:px-20">
+          <p className="mb-4 font-mono text-[9px] uppercase tracking-[0.24em] text-[var(--portfolio-muted)] [@media(max-height:520px)]:mb-1">
+            / Selected work
+          </p>
+          <h2 className={styles.sectionTitle} aria-label={sectionTitle}>
+            {Array.from(sectionTitle, (letter, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                style={{ "--letter-index": index } as CSSProperties}
+              >
+                {letter}
+              </span>
+            ))}
+          </h2>
+        </header>
         {projects.length ? (
           <ProjectGallery projects={projects} />
         ) : (

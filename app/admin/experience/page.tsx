@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
 import { auth } from "@/lib/firebase/auth";
@@ -9,7 +9,7 @@ import { auth } from "@/lib/firebase/auth";
 import {
   createExperience,
   deleteExperience,
-  getExperience,
+  getJourneyEntries,
   updateExperience,
   Experience,
 } from "@/services/experience";
@@ -37,10 +37,13 @@ const emptyForm: Omit<
 export default function ExperiencePage() {
   const router = useRouter();
 
-  const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
 
-  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [track, setTrack] = useState<"experience" | "education">("experience");
+  const education = track === "education";
+  const label = education ? "Education" : "Experience";
+  const [entries, setExperiences] = useState<Experience[]>([]);
+  const experiences = entries.filter(entry => (entry.track ?? "experience") === track);
   const [form, setForm] = useState(emptyForm);
 
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -73,8 +76,8 @@ export default function ExperiencePage() {
             return;
           }
 
-          setUser(currentUser);
           setChecking(false);
+          await loadExperiences();
         } catch {
           router.replace("/admin/login");
         }
@@ -87,26 +90,22 @@ export default function ExperiencePage() {
   async function loadExperiences() {
     try {
       setLoading(true);
-      const data = await getExperience();
+      const data = await getJourneyEntries();
       setExperiences(data);
+      return data;
     } catch (err) {
       console.error(err);
-      setError("Failed to load experiences.");
+      setError("Failed to load entries.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    if (!checking && user) {
-      loadExperiences();
-    }
-  }, [checking, user]);
-
-  function resetForm() {
+  function resetForm(nextTrack = track, available = entries) {
     setForm({
       ...emptyForm,
-      displayOrder: experiences.length + 1,
+      type: nextTrack === "education" ? "Degree" : emptyForm.type,
+      displayOrder: 1 + Math.max(0, ...available.filter(entry => (entry.track ?? "experience") === nextTrack).map(entry => entry.displayOrder)),
     });
 
     setResponsibilitiesText("");
@@ -161,12 +160,12 @@ export default function ExperiencePage() {
     setError("");
 
     if (!form.organization.trim()) {
-      setError("Organization is required.");
+      setError(education ? "Institution is required." : "Organization is required.");
       return;
     }
 
     if (!form.role.trim()) {
-      setError("Role is required.");
+      setError(education ? "Degree or program is required." : "Role is required.");
       return;
     }
 
@@ -180,7 +179,7 @@ export default function ExperiencePage() {
       !form.endDate?.trim()
     ) {
       setError(
-        "Enter an end date or enable Currently Working."
+        "Enter an end date or mark this entry as current."
       );
       return;
     }
@@ -190,6 +189,7 @@ export default function ExperiencePage() {
     try {
       const payload = {
         ...form,
+        track,
 
         endDate: form.currentlyWorking
           ? ""
@@ -217,12 +217,12 @@ export default function ExperiencePage() {
         await createExperience(payload);
       }
 
-      resetForm();
-      await loadExperiences();
+      const refreshed = await loadExperiences();
+      resetForm(track, refreshed ?? entries);
     } catch (err) {
       console.error(err);
       setError(
-        "Something went wrong while saving the experience."
+        "Something went wrong while saving the entry."
       );
     } finally {
       setSaving(false);
@@ -231,7 +231,7 @@ export default function ExperiencePage() {
 
   async function handleDelete(id: string) {
     const confirmed = window.confirm(
-      "Delete this experience?"
+      `Delete this ${track} entry?`
     );
 
     if (!confirmed) return;
@@ -245,7 +245,7 @@ export default function ExperiencePage() {
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to delete experience.");
+      setError("Failed to delete entry.");
     }
   }
 
@@ -273,44 +273,68 @@ export default function ExperiencePage() {
             </p>
 
             <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">
-              Experience
+              Experience &amp; Education
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500">
-              Manage your professional experience and
-              highlight your current role.
+              Manage the two tracks on your public circuit board.
             </p>
           </div>
 
           {editingId && (
             <button
               type="button"
-              onClick={resetForm}
+              onClick={() => resetForm()}
               className="rounded-full border border-neutral-800 px-5 py-2.5 text-sm transition hover:border-neutral-600"
             >
-              + New Experience
+              + New {label}
             </button>
           )}
 
         </div>
 
-        {/* FORM */}
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Circuit track">
+          {(["experience", "education"] as const).map(value => (
+            <button key={value} type="button" aria-pressed={track === value}
+              disabled={saving} onClick={() => {
+                if (track === value) return;
+                setTrack(value);
+                resetForm(value);
+              }}
+              className="rounded-full border px-4 py-2 text-sm capitalize aria-pressed:border-[var(--portfolio-accent)]">
+              {value}
+            </button>
+          ))}
+        </div>
 
         <section className="mt-10 rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
 
           <div className="mb-8">
             <p className="text-xs tracking-[0.2em] text-neutral-600">
               {editingId
-                ? "EDIT EXPERIENCE"
-                : "ADD EXPERIENCE"}
+                ? "EDIT ENTRY"
+                : "ADD ENTRY"}
             </p>
 
             <h2 className="mt-2 text-2xl font-medium">
               {editingId
-                ? "Update experience"
-                : "New experience"}
+                ? `Update ${track}`
+                : `New ${track}`}
             </h2>
           </div>
+
+          {education && !editingId && (
+            <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
+              <span>Prefill a degree</span>
+              {[
+                { role: "BCA", organization: "Sindhi College, Bengaluru City University", startDate: "2022", endDate: "2025", currentlyWorking: false },
+                { role: "MCA", organization: "Presidency College, Bengaluru", startDate: "2025", endDate: "", currentlyWorking: true },
+              ].map(degree => (
+                <button type="button" key={degree.role} className="rounded-full border px-3 py-1"
+                  onClick={() => setForm({ ...form, ...degree })}>{degree.role}</button>
+              ))}
+            </div>
+          )}
 
           <form
             onSubmit={handleSubmit}
@@ -323,7 +347,7 @@ export default function ExperiencePage() {
 
               <div>
                 <label className="mb-2 block text-sm text-neutral-400">
-                  Organization
+                  {education ? "Institution" : "Organization"}
                 </label>
 
                 <input
@@ -335,7 +359,7 @@ export default function ExperiencePage() {
                         e.target.value,
                     })
                   }
-                  placeholder="HOPE Foundation"
+                  placeholder={education ? "Presidency College" : "HOPE Foundation"}
                   className="admin-input"
                   required
                 />
@@ -343,7 +367,7 @@ export default function ExperiencePage() {
 
               <div>
                 <label className="mb-2 block text-sm text-neutral-400">
-                  Role
+                  {education ? "Degree or program" : "Role"}
                 </label>
 
                 <input
@@ -354,7 +378,7 @@ export default function ExperiencePage() {
                       role: e.target.value,
                     })
                   }
-                  placeholder="AI with Python Intern"
+                  placeholder={education ? "Master of Computer Applications" : "AI with Python Intern"}
                   className="admin-input"
                   required
                 />
@@ -366,7 +390,7 @@ export default function ExperiencePage() {
 
             <div>
               <label className="mb-2 block text-sm text-neutral-400">
-                Organization Logo URL
+                {education ? "Institution logo URL" : "Organization logo URL"}
               </label>
 
               <input
@@ -470,7 +494,7 @@ export default function ExperiencePage() {
                   <div className="flex items-center gap-3">
 
                     <span className="font-medium">
-                      Currently Working
+                      {education ? "Currently studying" : "Currently working"}
                     </span>
 
                     {form.currentlyWorking && (
@@ -482,7 +506,7 @@ export default function ExperiencePage() {
                   </div>
 
                   <p className="mt-1 text-sm text-neutral-500">
-                    Enable this for an ongoing role.
+                    Enable this for an ongoing entry.
                     The public portfolio will display
                     it as Present and highlight it.
                   </p>
@@ -528,7 +552,7 @@ export default function ExperiencePage() {
                       type: e.target.value,
                     })
                   }
-                  placeholder="Internship"
+                  placeholder={education ? "Degree" : "Internship"}
                   className="admin-input"
                 />
               </div>
@@ -552,7 +576,7 @@ export default function ExperiencePage() {
                   })
                 }
                 rows={5}
-                placeholder="Describe your experience..."
+                placeholder={education ? "Describe your studies..." : "Describe your experience..."}
                 className="admin-input resize-y"
               />
             </div>
@@ -561,7 +585,7 @@ export default function ExperiencePage() {
 
             <div>
               <label className="mb-2 block text-sm text-neutral-400">
-                Responsibilities
+                {education ? "Academic highlights" : "Responsibilities"}
               </label>
 
               <textarea
@@ -574,12 +598,12 @@ export default function ExperiencePage() {
                   )
                 }
                 rows={6}
-                placeholder={`One responsibility per line`}
+                placeholder={education ? "One academic highlight per line" : "One responsibility per line"}
                 className="admin-input resize-y"
               />
 
               <p className="mt-2 text-xs text-neutral-600">
-                Enter one responsibility per line.
+                Enter one item per line.
               </p>
             </div>
 
@@ -587,7 +611,7 @@ export default function ExperiencePage() {
 
             <div>
               <label className="mb-2 block text-sm text-neutral-400">
-                Technologies
+                {education ? "Subjects or skills" : "Technologies"}
               </label>
 
               <input
@@ -602,7 +626,7 @@ export default function ExperiencePage() {
               />
 
               <p className="mt-2 text-xs text-neutral-600">
-                Separate technologies with commas.
+                Separate entries with commas.
               </p>
             </div>
 
@@ -694,14 +718,14 @@ export default function ExperiencePage() {
                 {saving
                   ? "Saving..."
                   : editingId
-                  ? "Update Experience"
-                  : "Add Experience"}
+                  ? `Update ${label}`
+                  : `Add ${label}`}
               </button>
 
               {editingId && (
                 <button
                   type="button"
-                  onClick={resetForm}
+                  onClick={() => resetForm()}
                   className="rounded-full border border-neutral-800 px-6 py-3 text-sm transition hover:border-neutral-600"
                 >
                   Cancel
@@ -719,21 +743,21 @@ export default function ExperiencePage() {
 
           <div className="mb-6">
             <p className="text-xs tracking-[0.2em] text-neutral-600">
-              SAVED EXPERIENCES
+              SAVED ENTRIES
             </p>
 
             <h2 className="mt-2 text-2xl font-medium">
-              Your experience
+              Your {track}
             </h2>
           </div>
 
           {loading ? (
             <div className="rounded-2xl border border-neutral-900 p-8 text-neutral-500">
-              Loading experiences...
+              Loading entries...
             </div>
           ) : experiences.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-neutral-900 p-8 text-neutral-600">
-              No experiences added yet.
+              No {track} entries added yet.
             </div>
           ) : (
             <div className="space-y-4">

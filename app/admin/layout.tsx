@@ -87,7 +87,7 @@ const navigation: NavItem[] = [
     icon: FolderKanban,
   },
   {
-    label: "Experience",
+    label: "Experience & Education",
     href: "/admin/experience",
     icon: BriefcaseBusiness,
   },

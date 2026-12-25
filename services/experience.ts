@@ -15,6 +15,7 @@ import { db } from "@/lib/firebase/firestore";
 
 export interface Experience {
   id?: string;
+  track?: "experience" | "education";
 
   organization: string;
   role: string;
@@ -42,7 +43,7 @@ export interface Experience {
 
 const experienceCollection = collection(db, "experience");
 
-export async function getExperience(): Promise<Experience[]> {
+export async function getJourneyEntries(): Promise<Experience[]> {
   const q = query(
     experienceCollection,
     orderBy("displayOrder", "asc")
@@ -56,7 +57,7 @@ export async function getExperience(): Promise<Experience[]> {
   })) as Experience[];
 }
 
-export async function getPublishedExperience(): Promise<Experience[]> {
+export async function getPublishedJourneyEntries(): Promise<Experience[]> {
   const q = query(
     experienceCollection,
     where("published", "==", true)
@@ -69,21 +70,18 @@ export async function getPublishedExperience(): Promise<Experience[]> {
     ...item.data(),
   })) as Experience[];
 
-  /*
-   * Currently working roles always appear first.
-   * Other roles follow their display order.
-   */
-  return experiences.sort((a, b) => {
-    if (a.currentlyWorking && !b.currentlyWorking) {
-      return -1;
-    }
+  return experiences.sort((a, b) => a.displayOrder - b.displayOrder);
+}
 
-    if (!a.currentlyWorking && b.currentlyWorking) {
-      return 1;
-    }
+// Legacy documents have no track. Existing role-only callers keep their original data.
+export async function getExperience() {
+  return (await getJourneyEntries()).filter(entry => entry.track !== "education");
+}
 
-    return a.displayOrder - b.displayOrder;
-  });
+export async function getPublishedExperience() {
+  return (await getPublishedJourneyEntries())
+    .filter(entry => entry.track !== "education")
+    .sort((a, b) => Number(b.currentlyWorking) - Number(a.currentlyWorking) || a.displayOrder - b.displayOrder);
 }
 
 export async function createExperience(

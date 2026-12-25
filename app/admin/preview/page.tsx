@@ -92,7 +92,11 @@ export default function PreviewPage() {
     },
     {
       label: "Experience",
-      items: preview.experience,
+      items: preview.experience.filter(item => item.track !== "education"),
+    },
+    {
+      label: "Education",
+      items: preview.experience.filter(item => item.track === "education"),
     },
     {
       label: "Achievements",

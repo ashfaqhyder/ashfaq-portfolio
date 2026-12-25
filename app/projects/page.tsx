@@ -487,43 +487,9 @@ function BackToPortfolio({
 }: {
   className?: string;
 }) {
-  function handleBack(
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) {
-    event.preventDefault();
-
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const cameFromPortfolio =
-      sessionStorage.getItem(
-        "came-from-portfolio"
-      );
-
-    if (cameFromPortfolio === "true") {
-      sessionStorage.removeItem(
-        "came-from-portfolio"
-      );
-
-      sessionStorage.setItem(
-        "returning-from-projects",
-        "true"
-      );
-
-      window.history.back();
-
-      return;
-    }
-
-    window.location.href =
-      "/#projects-view-all";
-  }
-
   return (
     <a
-      href="/#projects-view-all"
-      onClick={handleBack}
+      href="/#projects"
       className={`group inline-flex items-center gap-3 border px-4 py-3 font-mono text-[8px] uppercase tracking-[0.18em] transition-all duration-300 ${className}`}
       style={{
         color:

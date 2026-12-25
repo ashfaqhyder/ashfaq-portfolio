@@ -2,7 +2,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import {HomeContentRef} from "@/components/providers/AppearanceProvider";
+import { useContext, useEffect, useState } from "react";
 
 import Hero from "@/components/sections/Hero";
 import IntroductionAbout from "@/components/sections/IntroductionAbout";
@@ -27,6 +28,7 @@ const RETURN_KEY = "returning-from-projects";
 export default function Home() {
   // Keep the first render identical on the server and in the browser.
   // Read sessionStorage only after hydration to avoid a className mismatch.
+  const homeContentRef = useContext(HomeContentRef);
   const [hasPhotography, setHasPhotography] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [introStateResolved, setIntroStateResolved] = useState(false);
@@ -34,7 +36,7 @@ export default function Home() {
   useEffect(() => {
     const returning = sessionStorage.getItem(RETURN_KEY);
 
-    if (returning === "true") {
+    if (returning === "true" || window.location.hash === "#projects") {
       sessionStorage.removeItem(RETURN_KEY);
       setIntroComplete(true);
     } else {
@@ -48,12 +50,12 @@ export default function Home() {
   // Gallery-specific history is handled inside BeyondTheFrame.
   useEffect(() => {
     if (typeof window === "undefined" || window.matchMedia("(min-width: 768px)").matches) return;
-    const marker = { portfolioBackEntry: true };
+    const marker = { ...window.history.state, portfolioBackEntry: true };
     window.history.pushState(marker, "");
     window.history.pushState({ ...marker, portfolioBackExit: true }, "");
     let atHero = false;
     const onPopState = (event: PopStateEvent) => {
-      if (event.state?.screenCultureGallery) return;
+      if (event.state?.screenCultureGallery || window.location.hash === "#projects") return;
       if (!atHero) {
         atHero = true;
         document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -90,6 +92,7 @@ export default function Home() {
 
       {introComplete && (
         <div
+          ref={homeContentRef}
           className="relative z-10 opacity-100"
           style={{
             animation: "portfolioContentReveal 700ms ease both",

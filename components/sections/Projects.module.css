@@ -1,0 +1,273 @@
+.section {
+  color: var(--portfolio-text);
+  margin-inline: auto;
+  background: transparent;
+  scroll-margin-block: 2rem;
+}
+.panel {
+  --side-padding: max(1rem, 5vw);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 3vw, 2.5rem) var(--side-padding);
+}
+.heading,
+.link,
+.tech {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(16rem, 44vw, 34rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: transparent;
+  max-height: 61svh;
+  margin-inline: calc(0.65rem - var(--side-padding));
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.caption {
+  border-top: 1px solid var(--portfolio-border);
+  padding-block: 0.35rem;
+  border: 0;
+}
+.heading h3 {
+  min-width: 0;
+  font-size: clamp(1.2rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  overflow-wrap: break-word;
+}
+.category,
+.tech {
+  color: var(--portfolio-muted);
+  font-size: 0.85rem;
+}
+.description {
+  max-width: 70ch;
+  margin-block: 0.65rem;
+  white-space: pre-line;
+}
+.tech {
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+}
+.tech li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 1rem;
+}
+.link {
+  width: fit-content;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.caption .link {
+  margin-top: 1rem;
+}
+
+.posterButton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.guide {
+  align-self: flex-start;
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  margin-left: calc(max(1rem, env(safe-area-inset-left)) - var(--side-padding));
+  text-align: left;
+  pointer-events: none;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--portfolio-muted);
+  max-width: 60%;
+}
+.touchHint {
+  display: none;
+}
+@media (hover: none) {
+  .mouseHint {
+    display: none;
+  }
+  .touchHint {
+    display: inline;
+  }
+}
+
+.heading h3 button {
+  text-align: center;
+  cursor: pointer;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tools .link {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.details {
+  padding-block: 0.65rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.25rem;
+  text-align: left;
+  font-family: Syne, sans-serif;
+  font-size: clamp(3rem, 6.5vw, 7rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+.composition {
+  display: grid;
+  isolation: isolate;
+}
+.gallery,
+.focus {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.gallery[inert] {
+  filter: blur(7px);
+  opacity: 0.25;
+  pointer-events: none;
+}
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.35rem;
+}
+.heading h3,
+.heading h3 button {
+  text-align: center;
+  margin: 0;
+}
+.focus {
+  position: relative;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 3rem);
+  z-index: 1;
+  padding: 2.8rem clamp(0.5rem, 3vw, 2rem) 1rem;
+  background: transparent;
+  border-radius: 1rem;
+}
+.focusPicture {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.returnHint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--portfolio-muted);
+}
+.details {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.details h3 {
+  font-size: clamp(1.25rem, 3.4vw, 2.8rem);
+  line-height: 1.12;
+  margin: 0.25rem 0;
+}
+.details .link {
+  margin-top: 1rem;
+}
+.focusImage {
+  width: 100%;
+  max-height: min(42svh, 23rem);
+  object-fit: contain;
+  filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0/0.25));
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"]::after {
+    content: "";
+    display: block;
+    height: 145svh;
+  }
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .panel {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    padding-top: clamp(2.5rem, 7svh, 5rem);
+  }
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .sectionTitle span {
+    --letter-progress: clamp(0, calc(var(--revealed-letters, 0) - var(--letter-index)), 1);
+    color: color-mix(in srgb, var(--portfolio-text) calc(var(--letter-progress) * 100%), var(--portfolio-accent));
+  }
+  :global(html:not([data-animations="disabled"])) .composition {
+    opacity: var(--gallery, 0);
+  }
+  :global(html:not([data-animations="disabled"])) .caption,
+  :global(html:not([data-animations="disabled"])) .guide {
+    opacity: var(--caption, 0);
+  }
+  :global(html:not([data-animations="disabled"])) .section:not([data-gallery-visible="true"]) .composition,
+  :global(html:not([data-animations="disabled"])) .section:not([data-caption-visible="true"]) .caption,
+  :global(html:not([data-animations="disabled"])) .section:not([data-caption-visible="true"]) .guide {
+    visibility: hidden;
+  }
+  :global(html:not([data-animations="disabled"])) .focusPicture {
+    animation: bringForward 0.48s cubic-bezier(0.18, 0.75, 0.2, 1) both;
+  }
+  :global(html:not([data-animations="disabled"])) .details {
+    animation: revealDetails 0.35s ease-out both;
+  }
+}
+@keyframes bringForward {
+  from {
+    transform: translateX(-45%) scale(0.68);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes revealDetails {
+  from {
+    transform: translateX(-0.7rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  :global(html:not([data-animations="disabled"])) .section[data-has-projects="true"] .panel {
+    padding-top: 1rem;
+  }
+  .stage {
+    max-height: min(61svh, calc(100svh - 10.5rem));
+  }
+}

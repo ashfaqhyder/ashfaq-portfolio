@@ -1,18 +1,22 @@
 "use client";
 
 import {
+  createContext, useCallback,
   useEffect,
   useState,
 } from "react";
 
 import PortfolioDitherBackground from "@/components/PortfolioDitherBackground";
 
+import Companion from "@/components/companion/Companion";
 import { usePathname } from "next/navigation";
 
 import {
   AppearanceSettings,
   defaultAppearanceSettings,
 } from "@/services/appearance";
+
+export const HomeContentRef = createContext<(node: HTMLDivElement | null) => void>(() => {});
 
 function getBackgroundImage(settings: AppearanceSettings) {
   const opacity = Math.max(0, Math.min(0.35, settings.textureOpacity));
@@ -38,6 +42,8 @@ export default function AppearanceProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [homeReady,setHomeReady] = useState(false);
+  const contentRef = useCallback((node: HTMLDivElement | null) => setHomeReady(Boolean(node)), []);
 
   const isAdmin =
     pathname.startsWith("/admin");
@@ -284,7 +290,8 @@ export default function AppearanceProvider({
       }
     >
       {!isAdmin && <PortfolioDitherBackground />}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10"><HomeContentRef.Provider value={contentRef}>{children}</HomeContentRef.Provider></div>
+      {!isAdmin && (pathname !== "/" || homeReady) && <Companion />}
     </div>
   );
 }

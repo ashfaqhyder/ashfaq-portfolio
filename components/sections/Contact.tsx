@@ -1,6 +1,8 @@
 
 "use client";
 
+import { resumeUrl } from "@/components/companion/profile";
+
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -700,6 +702,10 @@ export default function Contact() {
               </div>
             </div>
           )}
+
+          <a href={resumeUrl} download className="mt-6 inline-flex w-fit items-center rounded-lg border border-[var(--portfolio-border)] px-4 py-2 text-sm text-[var(--portfolio-text)]">
+            Download résumé (PDF)
+          </a>
 
           {/* =================================================
               BOTTOM SYSTEM LINE

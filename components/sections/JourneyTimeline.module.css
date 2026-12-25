@@ -1,0 +1,29 @@
+.timeline { position:relative; min-width:0; width:100%; color:var(--portfolio-text); margin-top:clamp(.8rem,3vh,3rem); }
+.rail { overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:var(--portfolio-border) transparent; }
+.chart { position:relative; height:clamp(10.5rem,22vw,17rem); }
+.plot { position:absolute; inset:5rem 0 .75rem; }
+.arc { width:100%; height:100%; overflow:visible; }
+.arc path,.arc line { fill:none; stroke:currentColor; stroke-width:1; vector-effect:non-scaling-stroke; }
+.arc line { opacity:.65; }
+.stop { position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center; height:2.75rem; padding:0; border:0; background:transparent; color:inherit; cursor:pointer; }
+.stop svg { width:1.45rem; height:1.45rem; fill:currentColor; }
+.stop[aria-pressed=true] { color:var(--portfolio-accent); }
+.stop[aria-pressed=true] svg { width:1.75rem; height:1.75rem; }
+.stop:focus-visible { outline:1px solid currentColor; outline-offset:1px; border-radius:.3rem; }
+.caption { position:absolute; width:100%; padding-inline:2px; bottom:calc(50% + .9rem); display:grid; gap:.12rem; text-align:center; line-height:1.12; font-size:clamp(.77rem,1.3vw,1.3rem); overflow-wrap:anywhere; }
+.caption strong { font-size:clamp(.85rem,1.65vw,1.65rem); }
+.detail { display:grid; justify-items:center; text-align:center; position:relative; width:fit-content; max-width:min(100%,65ch); margin:clamp(-3.5rem,-5vw,-1.75rem) auto 0; overflow-wrap:anywhere; touch-action:pan-y; }
+.detail img { width:clamp(4rem,8vw,7rem); height:clamp(4rem,8vw,7rem); object-fit:contain; }
+.monogram { color:var(--portfolio-text); font:italic clamp(3rem,7vw,6.5rem)/1 Georgia,serif; letter-spacing:-.09em; }
+.detail h3 { font:500 clamp(1.5rem,3.5vw,3.6rem)/1.1 Syne,sans-serif; letter-spacing:-.045em; margin:.3rem 0; }
+.detail p { margin:.15rem 0; white-space:pre-line; }
+.detail details { margin:.7rem auto; max-width:100%; text-align:left; }
+.detail summary,.hint { color:var(--portfolio-muted); font:.75rem/1.4 monospace; }
+.detail summary { cursor:pointer; text-align:center; }
+.detail ul { list-style:disc; padding-left:1.2rem; }
+.hint { margin:clamp(1rem,4vh,3rem) 0 0; }
+@media(max-width:640px) { .detail {margin:1rem auto 0;} }
+@media(prefers-reduced-motion:no-preference) {
+  :global(html:not([data-animations="disabled"])) .detail { animation:appear .24s ease-out both; }
+}
+@keyframes appear { from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:none} }

@@ -13,6 +13,7 @@
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.8.1",
     "dotenv": "^17.4.2",
+    "fast-xml-parser": "5.11.2",
     "firebase": "^12.18.0",
     "firebase-admin": "^13.10.0",
     "framer-motion": "^14.0.0",

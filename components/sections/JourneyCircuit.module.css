@@ -1,0 +1,16 @@
+.board {
+  margin-top: clamp(1.5rem, 5vh, 4rem);
+  color: var(--portfolio-text);
+  --wire: color-mix(in srgb, var(--portfolio-accent) 55%, transparent);
+  background-image: radial-gradient(color-mix(in srgb, var(--portfolio-muted) 20%, transparent) .6px, transparent .8px);
+  background-size: 20px 20px;
+}
+
+.board[data-ready="false"] { visibility: hidden; }
+.hint, .details small { color: var(--portfolio-muted); font-size: .78rem; }
+.hint { margin: 0 0 1.25rem; }
+.details { overflow-wrap: anywhere; border-inline-start: 2px solid var(--wire); padding: .5rem 1rem; max-width: 72ch; }
+.details h4 { font-size: clamp(1.15rem, 2vw, 1.65rem); }
+.details ul { list-style: disc; padding-left: 1.25rem; margin: .65rem 0; }
+.description { white-space: pre-line; margin: .65rem 0; }
+.logo { width: 2.25rem; height: 2.25rem; object-fit: contain; margin-bottom: .5rem; }

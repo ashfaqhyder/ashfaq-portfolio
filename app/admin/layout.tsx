@@ -1,5 +1,7 @@
 "use client";
 
+import Companion from "@/components/companion/Companion";
+
 import {
   useEffect,
   useRef,
@@ -26,6 +28,7 @@ import {
 } from "firebase/auth";
 
 import {
+  Bot,
   LayoutDashboard,
   Home,
   FolderKanban,
@@ -84,7 +87,7 @@ const navigation: NavItem[] = [
     icon: FolderKanban,
   },
   {
-    label: "Experience",
+    label: "Experience & Education",
     href: "/admin/experience",
     icon: BriefcaseBusiness,
   },
@@ -128,6 +131,7 @@ const navigation: NavItem[] = [
     href: "/admin/screen-culture",
     icon: Clapperboard,
   },
+  { label: "HASH", href: "/admin/hash", icon: Bot },
   {
     label: "Appearance",
     href: "/admin/appearance",
@@ -1170,6 +1174,7 @@ export default function AdminLayout({
         </button>
 
         {children}
+        <Companion admin />
       </div>
       </div>
     </div>

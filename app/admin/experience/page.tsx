@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
+import TimelineEditor from "./TimelineEditor";
 import { auth } from "@/lib/firebase/auth";
 
 import {
@@ -40,6 +41,7 @@ export default function ExperiencePage() {
   const [checking, setChecking] = useState(true);
 
   const [track, setTrack] = useState<"experience" | "education">("experience");
+  const [showTimeline, setShowTimeline] = useState(false);
   const education = track === "education";
   const label = education ? "Education" : "Experience";
   const [entries, setExperiences] = useState<Experience[]>([]);
@@ -277,11 +279,11 @@ export default function ExperiencePage() {
             </h1>
 
             <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-500">
-              Manage the two tracks on your public circuit board.
+              Manage your education, experience, and public timeline.
             </p>
           </div>
 
-          {editingId && (
+          {editingId && !showTimeline && (
             <button
               type="button"
               onClick={() => resetForm()}
@@ -293,10 +295,11 @@ export default function ExperiencePage() {
 
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Circuit track">
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Journey editor">
           {(["experience", "education"] as const).map(value => (
-            <button key={value} type="button" aria-pressed={track === value}
+            <button key={value} type="button" aria-pressed={!showTimeline && track === value}
               disabled={saving} onClick={() => {
+                setShowTimeline(false);
                 if (track === value) return;
                 setTrack(value);
                 resetForm(value);
@@ -305,8 +308,11 @@ export default function ExperiencePage() {
               {value}
             </button>
           ))}
+          <button type="button" disabled={saving} aria-pressed={showTimeline} onClick={() => setShowTimeline(true)}
+            className="rounded-full border px-4 py-2 text-sm aria-pressed:border-[var(--portfolio-accent)]">Timeline</button>
         </div>
 
+        {showTimeline ? <TimelineEditor entries={entries} /> : <>
         <section className="mt-10 rounded-2xl border border-neutral-900 bg-[#080808] p-6 md:p-8">
 
           <div className="mb-8">
@@ -327,8 +333,8 @@ export default function ExperiencePage() {
             <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
               <span>Prefill a degree</span>
               {[
-                { role: "BCA", organization: "Sindhi College, Bengaluru City University", startDate: "2022", endDate: "2025", currentlyWorking: false },
-                { role: "MCA", organization: "Presidency College, Bengaluru", startDate: "2025", endDate: "", currentlyWorking: true },
+                { role: "BCA", organization: "Sindhi College, Bengaluru City University", startDate: "2023", endDate: "2025", currentlyWorking: false },
+                { role: "MCA", organization: "Presidency College, Bengaluru", startDate: "Oct 2025", endDate: "", currentlyWorking: true },
               ].map(degree => (
                 <button type="button" key={degree.role} className="rounded-full border px-3 py-1"
                   onClick={() => setForm({ ...form, ...degree })}>{degree.role}</button>
@@ -850,6 +856,7 @@ export default function ExperiencePage() {
           )}
 
         </section>
+        </>}
 
       </div>
 

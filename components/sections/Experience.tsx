@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSectionScrollProgress } from "@/hooks/useSectionScrollProgress";
 import {
   Experience as ExperienceType,
   getPublishedJourneyEntries,
 } from "@/services/experience";
 
-import JourneyCircuit from "./JourneyCircuit";
+import JourneyTimeline from "./JourneyTimeline";
+import { buildTimeline, defaultTimeline } from "@/lib/timeline";
+import { readTimeline } from "@/services/timelineSettings";
 
 const clamp = (
   value: number,
@@ -157,6 +159,7 @@ export default function Experience() {
   const [experiences, setExperiences] =
     useState<ExperienceType[]>([]);
 
+  const [settings, setSettings] = useState(defaultTimeline);
   const [loading, setLoading] =
     useState(true);
 
@@ -165,10 +168,13 @@ export default function Experience() {
 
     async function loadExperience() {
       try {
-        const data =
-          await getPublishedJourneyEntries();
+        const [data, timeline] = await Promise.all([
+          getPublishedJourneyEntries(),
+          readTimeline().catch(() => ({ settings: defaultTimeline })),
+        ]);
 
         if (mounted) {
+          setSettings(timeline.settings);
           setExperiences(
             Array.isArray(data)
               ? data
@@ -198,7 +204,8 @@ export default function Experience() {
     };
   }, []);
 
-  const scrollProgress = useSectionScrollProgress(sectionRef, !loading && experiences.length > 0);
+  const points = useMemo(() => buildTimeline(experiences, settings), [experiences, settings]);
+  const scrollProgress = useSectionScrollProgress(sectionRef, !loading && points.length > 0);
 
   if (loading) {
     return (
@@ -214,7 +221,7 @@ export default function Experience() {
     );
   }
 
-  if (!experiences.length) {
+  if (!points.length) {
     return null;
   }
 
@@ -246,7 +253,7 @@ export default function Experience() {
 
   return (
     <section id="experience" className="relative w-full text-[var(--portfolio-text)]">
-      {/* Measure the previous scroll range independently of expanded circuit details. */}
+      {/* Measure the previous scroll range independently of expanded milestone details. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip invisible">
         <div ref={sectionRef} style={{ height: `${100 + roleCount * 70}svh` }} />
       </div>
@@ -322,7 +329,7 @@ export default function Experience() {
               />
             </h2>
           </header>
-          <JourneyCircuit entries={experiences} ready={!isHeadingStage} />
+          {!isHeadingStage && <JourneyTimeline points={points} preferred={settings.initial} />}
         </div>
       </div>
       <div aria-hidden="true" style={{ height: `${70 * roleCount / totalStages + 24}svh` }} />
